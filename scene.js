@@ -647,12 +647,13 @@ const startTower = () => {
   const canvas = document.getElementById('tower-canvas');
   const labels = document.getElementById('tower-labels');
   const FIRST = 2022;
-  const YEARS = 5;
-  const UNIT = 2.2;
-  const TOTAL = YEARS * UNIT;
-  const monthAt = (value, end) => { const [y, m] = value.split('-').map(Number); return (y - FIRST) * 12 + m - (end ? 0 : 1); };
   const today = new Date();
-  const nowMonth = Math.min((today.getFullYear() - FIRST) * 12 + today.getMonth() + 1, YEARS * 12);
+  // The calendar gains a year every January; the tower keeps its height, so each year gets a little shorter.
+  const YEARS = Math.max(5, today.getFullYear() - FIRST + 1);
+  const TOTAL = 11;
+  const UNIT = TOTAL / YEARS;
+  const monthAt = (value, end) => { const [y, m] = value.split('-').map(Number); return (y - FIRST) * 12 + m - (end ? 0 : 1); };
+  const nowMonth = (today.getFullYear() - FIRST) * 12 + today.getMonth() + 1;
   const heightOf = (months) => (months / 12) * UNIT - TOTAL / 2;
 
   const colors = {};
@@ -661,17 +662,19 @@ const startTower = () => {
   const material = () => new THREE.MeshStandardMaterial({ roughness: .7 });
   const parts = [...document.querySelectorAll('.role')].map((element, i) => {
     const degree = 'degree' in element.dataset;
-    const from = degree ? 0 : monthAt(element.dataset.from);
-    const to = degree ? YEARS * 12 : element.dataset.to === 'now' ? Math.max(nowMonth, from + 1) : monthAt(element.dataset.to, true);
+    const from = monthAt(element.dataset.from);
+    const to = element.dataset.to === 'now' ? Math.max(nowMonth, from + 1) : monthAt(element.dataset.to, true);
     const mesh = new THREE.Mesh(box, material());
     const y = (heightOf(from) + heightOf(to)) / 2;
     mesh.scale.set(degree ? 1.5 : 1.9, heightOf(to) - heightOf(from) - (degree ? 0 : .05), degree ? 1.5 : 1.9);
     // Roles sit on alternate sides of the degree they ran alongside.
-    const rest = degree ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(i % 2 ? 1.05 : -1.05, y, .45);
+    const rest = degree ? new THREE.Vector3(0, y, 0) : new THREE.Vector3(i % 2 ? 1.05 : -1.05, y, .45);
     mesh.position.copy(rest);
-    return { element, mesh, rest, degree, lift: 0 };
+    return { element, mesh, rest, degree, to, lift: 0 };
   });
   const floors = new THREE.InstancedMesh(box, material(), YEARS + 1);
+  // Year plates mark the degree column, so they stop where it does.
+  floors.count = Math.floor((parts.find((part) => part.degree)?.to ?? YEARS * 12) / 12) + 1;
   const years = Array.from({ length: YEARS + 1 }, (_, i) => {
     floors.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(0, i * UNIT - TOTAL / 2, 0), new THREE.Quaternion(), new THREE.Vector3(1.62, .035, 1.62)));
     if (i === YEARS) return null;
