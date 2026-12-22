@@ -1,12 +1,11 @@
 <!doctype html>
-<html data-type="software" data-theme="dark" lang="en" data-motion>
+<html data-theme="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#090b12" name="theme-color"/>
+<meta content="#cdf545" name="theme-color"/>
 <meta content="Aditya Joshi is a computer engineer in Pune building software across full-stack engineering and applied AI." name="description"/>
 <link rel="canonical" href="https://adi-21-4.github.io/"/>
-<meta name="page-type" content="software"/><meta name="site-kind" content="software"/><meta name="page-kind" content="portfolio"/>
 <meta content="Aditya Joshi — Computer Engineer" property="og:title"/>
 <meta content="Computer engineer in Pune building full-stack products and applied AI. Explore Aditya Joshi’s projects, experience, and research." property="og:description"/>
 <meta content="website" property="og:type"/>
@@ -40,171 +39,180 @@
 }
 </script>
 <title>Aditya Joshi — Computer Engineer</title>
-<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090b12'/%3E%3Cpath d='M12 46 25 17h10L22 46zm18 0 13-29h10L40 46z' fill='%23c8ff36'/%3E%3C/svg%3E" rel="icon"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a2113'/%3E%3Cpath d='M12 46 25 17h10L22 46zm18 0 13-29h10L40 46z' fill='%23c8ff36'/%3E%3C/svg%3E" rel="icon"/>
+<link rel="preload" href="assets/fonts/space-grotesk-700.ttf" as="font" type="font/ttf" crossorigin/>
 <link rel="preload" href="assets/fonts/space-grotesk-400.ttf" as="font" type="font/ttf" crossorigin/>
-<link href="style.css?v=38" rel="stylesheet"/>
-<script>document.documentElement.classList.add('js');</script>
+<link rel="modulepreload" href="assets/vendor/three.min.js"/>
+<link href="style.css?v=41" rel="stylesheet"/>
+<script>
+(function (root) {
+  root.classList.add('js');
+  var saved = null;
+  try { saved = localStorage.getItem('portfolio-theme'); } catch (e) { /* Storage is optional. */ }
+  root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+})(document.documentElement);
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div aria-hidden="true" class="scroll-progress" id="scroll-progress"></div>
-<main id="main">
-<section aria-label="Aditya Joshi portfolio introduction" class="hero-frame" id="top">
+<div class="hero" id="top">
 <header class="site-header">
-<a aria-label="Aditya Joshi, home" class="site-name" href="#top"><span class="brand-mark" aria-hidden="true">AJ</span><span>Aditya Joshi</span></a>
-<span class="header-role">Computer Engineer <i>·</i> Pune, India</span>
-<nav aria-label="Main navigation" class="desktop-nav">
-<a aria-current="page" class="is-current" href="#work">Work</a>
-<a href="#experience">Experience</a>
-<a href="#skills">Skills</a>
-<a href="#about">About</a>
-<a class="nav-contact" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
-</nav>
-<button aria-label="Switch to light theme" class="theme-toggle" id="theme-toggle" type="button"><svg aria-hidden="true" class="theme-icon theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg aria-hidden="true" class="theme-icon theme-icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"/><path d="m16.5 4 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z"/></svg><span class="theme-toggle-label">Light</span></button>
-<button aria-controls="mobile-nav" aria-expanded="false" aria-label="Open navigation" class="menu-toggle" id="menu-toggle" type="button"><span></span><span></span></button>
+<a aria-label="Aditya Joshi, home" class="site-name" href="#top">Aditya Joshi</a>
+<nav aria-label="Main navigation" class="desktop-nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<button aria-label="Switch to dark theme" class="icon-button theme-toggle" id="theme-toggle" type="button"><svg aria-hidden="true" class="theme-icon theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg aria-hidden="true" class="theme-icon theme-icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"/><path d="m16.5 4 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z"/></svg></button>
+<button aria-controls="mobile-nav" aria-expanded="false" aria-label="Open navigation" class="icon-button menu-toggle" id="menu-toggle" type="button"><span></span><span></span></button>
+<nav aria-label="Mobile navigation" class="mobile-nav" hidden id="mobile-nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 </header>
-<nav aria-label="Mobile navigation" class="mobile-nav" hidden="" id="mobile-nav">
-<a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a>
-</nav>
-<div class="hero-grid">
-<div class="hero-copy" data-enter>
-<p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> SOFTWARE ENGINEER <span class="eyebrow-line"></span> PUNE, INDIA</p>
-<h1>Computer engineer<br/>building <em>products</em><span class="title-period">.</span></h1>
+<div class="hero-body">
+<div class="hero-copy">
+<h1>Computer engineer building products</h1>
 <p class="hero-lead">I build practical products across full-stack engineering, data, and applied AI.</p>
-<div class="hero-facts"><span><b>BE</b> Computer Engineering</span><span><b>7.9</b> CGPA · 2022—2026</span></div>
-<div class="hero-actions"><a class="button button-primary" href="#work">View my work <span aria-hidden="true">↗</span></a><a class="button button-quiet" href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank">Open résumé <span aria-hidden="true">↗</span></a></div>
+<div class="hero-actions"><a class="button button-primary" href="#work">View my work</a><a class="button button-quiet" href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank">Open résumé</a></div>
 </div>
-<div class="hero-visual" data-enter>
-<div class="scene-frame hero-code-scene" aria-label="Animated code sketch showing Aditya's engineering focus" role="img">
-<div class="art-orbit orbit-a" aria-hidden="true"></div><div class="art-orbit orbit-b" aria-hidden="true"></div>
-<div class="orbit-label label-top" aria-hidden="true">CURIOUS BY DEFAULT</div><div class="orbit-label label-bottom" aria-hidden="true">BUILT WITH INTENTION</div>
-<div class="code-window">
-<div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>aditya.ts</span><span class="window-lock" aria-hidden="true">⌘</span></div>
-<div class="code-content" aria-hidden="true">
-<div><span class="line-no">01</span><span class="code-purple">const</span> <span class="code-blue">developer</span> = {</div>
-<div><span class="line-no">02</span>  name: <span class="code-green">'Aditya Joshi'</span>,</div>
-<div><span class="line-no">03</span>  basedIn: <span class="code-green">'Pune, IN'</span>,</div>
-<div><span class="line-no">04</span>  builds: [</div>
-<div><span class="line-no">05</span>    <span class="code-yellow">'Full-stack products'</span>,</div>
-<div><span class="line-no">06</span>    <span class="code-yellow">'Applied AI &amp; data'</span>,</div>
-<div><span class="line-no">07</span>  ],</div>
-<div><span class="line-no">08</span>  goal: <span class="code-green">'make it useful'</span></div>
-<div><span class="line-no">09</span>};<span class="code-cursor"></span></div>
-</div>
-<div class="window-footer"><span><i class="footer-dot"></i> building with intention</span><span>UTF-8 · TypeScript</span></div>
-</div>
-<div class="floating-chip chip-spark"><span aria-hidden="true">✳</span> idea → interface</div><div class="floating-chip chip-ship"><span aria-hidden="true">↗</span> make it useful</div>
-<div class="hero-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="stamp-path" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0"/></defs><text><textPath href="#stamp-path">DESIGN · BUILD · REFINE · REPEAT · </textPath></text></svg><span>AJ</span></div>
-</div>
-</div>
-</div>
-</div>
-<div class="hero-bottom"><span>Scroll to see selected work</span><span class="scroll-cue" aria-hidden="true">↓</span><span>01 / 06 projects</span></div>
+<section aria-label="Map of projects and the tools they share" class="graph" id="graph">
+<canvas aria-hidden="true" id="graph-canvas"></canvas>
+<div class="graph-labels" id="graph-labels"></div>
+<div class="graph-caption"><p id="graph-status" role="status">Six projects, joined by the tools they share. Pull a node, turn the map, or pick a name.</p><div class="graph-tools"><a class="link" hidden href="#work" id="graph-link">Read about it</a><button class="link" hidden id="graph-reset" type="button">Reset map</button></div></div>
 </section>
-<div aria-label="Areas of work: product engineering, applied AI, full-stack development, thoughtful interfaces" class="ticker" role="region"><div class="ticker-track"><div class="ticker-group"><span>PRODUCT ENGINEERING</span><b>✳</b><span>APPLIED AI</span><b>✳</b><span>FULL-STACK DEVELOPMENT</span><b>✳</b><span>THOUGHTFUL INTERFACES</span><b>✳</b></div><div aria-hidden="true" class="ticker-group"><span>PRODUCT ENGINEERING</span><b>✳</b><span>APPLIED AI</span><b>✳</b><span>FULL-STACK DEVELOPMENT</span><b>✳</b><span>THOUGHTFUL INTERFACES</span><b>✳</b></div></div></div>
-<section aria-labelledby="work-title" class="section notebook-section" id="work">
-<div class="section-heading">
-<p class="section-marker handwritten">Field notes · 06 projects</p>
-<div class="section-heading-row"><h2 class="handwritten" id="work-title">Selected work.</h2><p class="section-intro">Product engineering, applied AI, and the systems that connect them.</p></div>
-</div>
-<div class="project-tools">
-<div aria-label="Filter projects" class="filter-list" role="group">
-<button aria-pressed="true" class="filter-button is-active" data-filter="all" type="button">All <span>06</span></button>
-<button aria-pressed="false" class="filter-button" data-filter="product" type="button">Product <span>03</span></button>
-<button aria-pressed="false" class="filter-button" data-filter="ai" type="button">AI / Data <span>02</span></button>
-<button aria-pressed="false" class="filter-button" data-filter="backend" type="button">Backend <span>01</span></button>
 </div>
 </div>
-<p aria-live="polite" class="results-count" id="results-count">Showing 6 projects</p>
-<div class="project-grid" id="project-grid">
-<article class="project-card" data-category="product">
-<a class="project-visual visual-salescope" href="https://github.com/adi-21-4/salescope" rel="noopener" target="_blank" aria-label="View SalesCope project"><span class="visual-top"><span>SalesCope · Analysis</span><span>↗</span></span><span class="sales-window" aria-hidden="true"><span class="sales-sidebar"><i></i><i></i><i></i><i></i></span><span class="sales-ui"><span class="ui-caption">Sales overview</span><span class="sales-legend"><i></i> Performance <i></i> Forecast</span><svg class="sales-chart" viewBox="0 0 560 180" preserveAspectRatio="none"><path class="chart-area" d="M0 145 C44 133 56 105 96 116 S151 139 190 92 242 108 287 77 340 99 382 59 437 74 475 42 527 53 560 17V180H0Z"/><path class="chart-line" d="M0 145 C44 133 56 105 96 116 S151 139 190 92 242 108 287 77 340 99 382 59 437 74 475 42 527 53 560 17"/></svg><span class="chart-months"><i>JAN</i><i>FEB</i><i>MAR</i><i>APR</i><i>MAY</i><i>JUN</i></span></span></span></a>
-<div class="project-card-top"><span class="project-number handwritten">01</span><span class="project-category">Product · AI insights</span></div>
-<div class="project-card-main"><h3 class="handwritten">SalesCope</h3><p>Sales data in. A clearer next move out. A multi-tenant analytics product that turns spreadsheets into dashboards, forecasts, and AI-written insights—with a constrained query DSL to keep generated analysis safe.</p><div aria-label="Spreadsheet to safe query to insight" class="project-flow"><span>Spreadsheet</span><i aria-hidden="true">→</i><span>Constrained query</span><i aria-hidden="true">→</i><span>Analysis</span></div><div class="stack-list"><span>FastAPI</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span></div></div>
-<a class="project-link" href="https://github.com/adi-21-4/salescope" rel="noopener" target="_blank">Open repository <span aria-hidden="true">↗</span></a>
+<main id="main">
+<section aria-labelledby="work-title" class="section work" id="work">
+<div class="section-head"><h2 id="work-title">Selected work</h2><p>Product engineering, applied AI, and the systems that connect them.</p></div>
+<div class="work-tools"><div aria-label="Filter projects" class="filter-list" role="group">
+<button aria-pressed="true" class="filter" data-filter="all" type="button">All <span>6</span></button>
+<button aria-pressed="false" class="filter" data-filter="product" type="button">Product <span>3</span></button>
+<button aria-pressed="false" class="filter" data-filter="ai" type="button">AI and data <span>2</span></button>
+<button aria-pressed="false" class="filter" data-filter="backend" type="button">Backend <span>1</span></button>
+</div><p aria-live="polite" class="results-count" id="results-count">Showing 6 projects</p></div>
+<div class="work-layout">
+<div class="project-list" id="project-list">
+<article class="project" id="project-salescope" data-category="product" data-shape="salescope">
+<h3>SalesCope</h3>
+<p class="project-summary">Sales data in. A clearer next move out. A multi-tenant analytics product that turns spreadsheets into dashboards, forecasts, and AI-written insights, with a constrained query DSL to keep generated analysis safe.</p>
+<dl class="project-facts">
+<div><dt>Kind</dt><dd>Product, AI insights</dd></div>
+<div><dt>How it flows</dt><dd><ol class="flow"><li>Spreadsheet</li><li>Constrained query</li><li>Analysis</li></ol></dd></div>
+<div><dt>Built with</dt><dd><ul class="stack"><li>FastAPI</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li></ul></dd></div>
+</dl>
+<a class="link" href="https://github.com/adi-21-4/salescope" rel="noopener" target="_blank">Open the SalesCope repository</a>
 </article>
-<article class="project-card" data-category="product">
-<a class="project-visual visual-stars" href="https://github.com/adi-21-4/counting-stars" rel="noopener" target="_blank" aria-label="View Counting Stars project"><span class="visual-top"><span>Counting Stars · Clan HQ</span><span>↗</span></span><span class="stars-scene" aria-hidden="true"><span class="star-cluster cluster-one"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="star-orbit orbit-a"></span><span class="star-orbit orbit-b"></span><span class="star-core">CS</span><span class="star-data"><i>ROSTER</i><b>CLAN<br/>HQ</b><i>WAR HISTORY</i></span><span class="star-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></a>
-<div class="project-card-top"><span class="project-number handwritten">02</span><span class="project-category">Product · Live data</span></div>
-<div class="project-card-main"><h3 class="handwritten">Counting Stars</h3><p>A clan HQ with live game stats, war history, recruitment, and an admin dashboard—all connected to the official Clash of Clans API.</p><div class="project-flow"><span>Clash of Clans API</span><i aria-hidden="true">→</i><span>Clan HQ</span></div><div class="stack-list"><span>Vue 3</span><span>Flask</span><span>PostgreSQL</span><span>JWT</span></div></div>
-<a class="project-link" href="https://github.com/adi-21-4/counting-stars" rel="noopener" target="_blank">Open repository <span aria-hidden="true">↗</span></a>
+<article class="project" id="project-counting-stars" data-category="product" data-shape="counting-stars">
+<h3>Counting Stars</h3>
+<p class="project-summary">A clan HQ with live game stats, war history, recruitment, and an admin dashboard, all connected to the official Clash of Clans API.</p>
+<dl class="project-facts">
+<div><dt>Kind</dt><dd>Product, live data</dd></div>
+<div><dt>How it flows</dt><dd><ol class="flow"><li>Clash of Clans API</li><li>Clan HQ</li></ol></dd></div>
+<div><dt>Built with</dt><dd><ul class="stack"><li>Vue 3</li><li>Flask</li><li>PostgreSQL</li><li>JWT</li></ul></dd></div>
+</dl>
+<a class="link" href="https://github.com/adi-21-4/counting-stars" rel="noopener" target="_blank">Open the Counting Stars repository</a>
 </article>
-<article class="project-card" data-category="ai">
-<a class="project-visual visual-graph" href="https://github.com/adi-21-4/graphbased-chatbot" rel="noopener" target="_blank" aria-label="View Government Schemes Graph RAG project"><span class="visual-top"><span>Graph RAG · Scheme knowledge map</span><span>↗</span></span><svg aria-label="A student question flows into a Neo4j graph, retrieves scheme, eligibility, benefit and source nodes, then reaches a local language model." class="rag-network" role="img" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid meet"><path class="rag-link" d="M112 125 C153 125 184 125 237 125 M270 96 C254 81 243 71 232 66 M296 96 C313 80 329 70 350 66 M270 154 C254 170 243 182 232 185 M296 154 C313 171 331 181 350 185 M318 125 C366 125 414 125 484 125 M231 66 C324 24 411 47 484 116 M355 66 C406 54 443 81 484 116 M231 185 C324 227 411 203 484 134 M355 185 C406 196 443 169 484 134"/><path class="rag-flow" d="M112 125 C153 125 184 125 237 125 M318 125 C366 125 414 125 484 125"/><g class="rag-node rag-query"><rect x="22" y="100" width="90" height="50" rx="8"/><text class="rag-title" x="67" y="120">QUESTION</text><text class="rag-subtitle" x="67" y="136">VOICE / TEXT</text></g><g class="rag-node rag-data"><circle cx="231" cy="66" r="25"/><text x="231" y="69">SCHEME</text></g><g class="rag-node rag-data"><circle cx="355" cy="66" r="25"/><text x="355" y="69">ELIGIBLE</text></g><g class="rag-node rag-data"><circle cx="231" cy="185" r="25"/><text x="231" y="188">BENEFIT</text></g><g class="rag-node rag-data"><circle cx="355" cy="185" r="25"/><text x="355" y="188">SOURCE</text></g><g class="rag-node rag-hub"><circle cx="283" cy="125" r="39"/><circle class="rag-hub-core" cx="283" cy="125" r="30"/><text class="rag-hub-title" x="283" y="122">NEO4J</text><text class="rag-hub-subtitle" x="283" y="137">GRAPH RAG</text></g><g class="rag-node rag-answer"><rect x="484" y="100" width="96" height="50" rx="8"/><text class="rag-title" x="532" y="120">ANSWER</text><text class="rag-subtitle" x="532" y="136">LOCAL LLM</text></g></svg></a>
-<div class="project-card-top"><span class="project-number handwritten">03</span><span class="project-category">AI · Knowledge graphs</span></div>
-<div class="project-card-main"><h3 class="handwritten">Government Schemes Graph RAG</h3><p>A voice-enabled assistant for Indian government schemes. A local LLM and Neo4j knowledge graph help turn questions into useful answers across English and Marathi.</p><div class="project-flow"><span>Question</span><i aria-hidden="true">→</i><span>Knowledge graph</span><i aria-hidden="true">→</i><span>Answer</span></div><div class="stack-list"><span>Neo4j</span><span>Flask</span><span>Vue 3</span><span>Web Speech API</span></div></div>
-<a class="project-link" href="https://github.com/adi-21-4/graphbased-chatbot" rel="noopener" target="_blank">Open repository <span aria-hidden="true">↗</span></a>
+<article class="project" id="project-graph-rag" data-category="ai" data-shape="graph-rag" data-short="Schemes Graph RAG">
+<h3>Government Schemes Graph RAG</h3>
+<p class="project-summary">A voice-enabled assistant for Indian government schemes. A local LLM and Neo4j knowledge graph help turn questions into useful answers across English and Marathi.</p>
+<dl class="project-facts">
+<div><dt>Kind</dt><dd>AI, knowledge graphs</dd></div>
+<div><dt>How it flows</dt><dd><ol class="flow"><li>Question</li><li>Knowledge graph</li><li>Answer</li></ol></dd></div>
+<div><dt>Built with</dt><dd><ul class="stack"><li>Neo4j</li><li>Flask</li><li>Vue 3</li><li>Web Speech API</li><li>NLP</li></ul></dd></div>
+</dl>
+<a class="link" href="https://github.com/adi-21-4/graphbased-chatbot" rel="noopener" target="_blank">Open the Government Schemes Graph RAG repository</a>
 </article>
-<article class="project-card" data-category="product">
-<a class="project-visual visual-habitat" href="https://github.com/adi-21-4/ascii-habitat" rel="noopener" target="_blank" aria-label="View ASCII Habitat project"><span class="visual-top"><span>ASCII Habitat · New tab</span><span>↗</span></span><span class="habitat-scene" aria-hidden="true"><span class="habitat-grid">+ . · # + . · # + . · #<br/>. · # + . · # + . · # +<br/>· # + . · # + . · # + .<br/># + . · # + . · # + . ·<br/>+ . · # + . · # + . · #</span><span class="habitat-animal"> /\_/\\<br/>( o.o )<br/>&gt; ^ &lt;</span><span class="habitat-caption">A LITTLE LIFE<br/>BETWEEN TABS</span><span class="habitat-cursor"></span></span></a>
-<div class="project-card-top"><span class="project-number handwritten">04</span><span class="project-category">Product · Chrome extension</span></div>
-<div class="project-card-main"><h3 class="handwritten">ASCII Habitat</h3><p>A living new-tab experience where detailed ASCII animals move cell by cell, react to clicks, and share the screen with a customizable search bar, quick links, and tweaks.</p><div class="project-flow"><span>New tab</span><i aria-hidden="true">→</i><span>Living ASCII scene</span></div><div class="stack-list"><span>TypeScript</span><span>Vite</span><span>HTML · CSS</span><span>Canvas 2D</span><span>Chrome Extension · Manifest V3</span><span>localStorage</span></div></div>
-<a class="project-link" href="https://github.com/adi-21-4/ascii-habitat" rel="noopener" target="_blank">Open repository <span aria-hidden="true">↗</span></a>
+<article class="project" id="project-ascii-habitat" data-category="product" data-shape="ascii-habitat">
+<h3>ASCII Habitat</h3>
+<p class="project-summary">A living new-tab experience where detailed ASCII animals move cell by cell, react to clicks, and share the screen with a customizable search bar, quick links, and tweaks.</p>
+<dl class="project-facts">
+<div><dt>Kind</dt><dd>Product, Chrome extension</dd></div>
+<div><dt>How it flows</dt><dd><ol class="flow"><li>New tab</li><li>Living ASCII scene</li></ol></dd></div>
+<div><dt>Built with</dt><dd><ul class="stack"><li>TypeScript</li><li>Vite</li><li>HTML and CSS</li><li>Canvas 2D</li><li>Chrome Extension Manifest V3</li><li>localStorage</li></ul></dd></div>
+</dl>
+<a class="link" href="https://github.com/adi-21-4/ascii-habitat" rel="noopener" target="_blank">Open the ASCII Habitat repository</a>
 </article>
-<article class="project-card" data-category="ai">
-<a class="project-visual visual-recommend" href="https://github.com/adi-21-4/movie-recommendation-system" rel="noopener" target="_blank" aria-label="View Movie Recommender project"><span class="visual-top"><span>Movie Recommender · Sample picks</span><span>↗</span></span><span class="movie-scene" aria-hidden="true"><span class="movie-poster poster-one"><i></i><b>Dune</b></span><span class="movie-poster poster-two"><i></i><b>Arrival</b></span><span class="movie-poster poster-three"><i></i><b>Her</b></span><span class="recommend-caption">SAMPLE PICKS<br/><b>Find your next film</b><i>↗</i></span></span></a>
-<div class="project-card-top"><span class="project-number handwritten">05</span><span class="project-category">AI · Recommendation</span></div>
-<div class="project-card-main"><h3 class="handwritten">Movie Recommender</h3><p>A collaborative-filtering recommendation engine that learns from a viewer’s preferences and turns them into a simple, interactive discovery experience.</p><div class="project-flow"><span>Preferences</span><i aria-hidden="true">→</i><span>Collaborative filtering</span><i aria-hidden="true">→</i><span>Recommendations</span></div><div class="stack-list"><span>Python</span><span>Scikit-learn</span><span>Pandas</span><span>Flask</span></div></div>
-<a class="project-link" href="https://github.com/adi-21-4/movie-recommendation-system" rel="noopener" target="_blank">Open repository <span aria-hidden="true">↗</span></a>
+<article class="project" id="project-movie-recommender" data-category="ai" data-shape="movie-recommender">
+<h3>Movie Recommender</h3>
+<p class="project-summary">A collaborative-filtering recommendation engine that learns from a viewer’s preferences and turns them into a simple, interactive discovery experience.</p>
+<dl class="project-facts">
+<div><dt>Kind</dt><dd>AI, recommendation</dd></div>
+<div><dt>How it flows</dt><dd><ol class="flow"><li>Preferences</li><li>Collaborative filtering</li><li>Recommendations</li></ol></dd></div>
+<div><dt>Built with</dt><dd><ul class="stack"><li>Python</li><li>Scikit-learn</li><li>Pandas</li><li>Flask</li></ul></dd></div>
+</dl>
+<a class="link" href="https://github.com/adi-21-4/movie-recommendation-system" rel="noopener" target="_blank">Open the Movie Recommender repository</a>
 </article>
-<article class="project-card" data-category="backend">
-<a class="project-visual visual-chat" href="https://github.com/adi-21-4/chatbot" rel="noopener" target="_blank" aria-label="View Student Query Bot project"><span class="visual-top"><span>Student Query Bot · Campus chat</span><span>↗</span></span><span class="chat-scene" aria-hidden="true"><span class="chat-message student-message"><i>STUDENT · 09:41</i><span class="chat-bubble user-bubble">Who should I contact about a course?</span></span><span class="chat-message assistant-message"><i class="bot-avatar">BOT</i><span class="chat-bubble bot-bubble"><b>For course questions, contact the faculty member teaching that course. For enrollment or scheduling, contact your department office.</b></span></span><span class="chat-input"><span>Ask a campus question</span><b>↗</b></span><span class="chat-spark"></span></span></a>
-<div class="project-card-top"><span class="project-number handwritten">06</span><span class="project-category">Language · Campus</span></div>
-<div class="project-card-main"><h3 class="handwritten">Student Query Bot</h3><p>A lightweight campus help bot for common faculty and administration questions, with tokenization to better understand how students phrase a query.</p><div class="project-flow"><span>Campus question</span><i aria-hidden="true">→</i><span>Tokenization</span><i aria-hidden="true">→</i><span>Relevant response</span></div><div class="stack-list"><span>JavaScript</span><span>JSON</span><span>NLP</span></div></div>
-<a class="project-link" href="https://github.com/adi-21-4/chatbot" rel="noopener" target="_blank">Open repository <span aria-hidden="true">↗</span></a>
+<article class="project" id="project-student-bot" data-category="backend" data-shape="student-bot">
+<h3>Student Query Bot</h3>
+<p class="project-summary">A lightweight campus help bot for common faculty and administration questions, with tokenization to better understand how students phrase a query.</p>
+<dl class="project-facts">
+<div><dt>Kind</dt><dd>Language, campus</dd></div>
+<div><dt>How it flows</dt><dd><ol class="flow"><li>Campus question</li><li>Tokenization</li><li>Relevant response</li></ol></dd></div>
+<div><dt>Built with</dt><dd><ul class="stack"><li>JavaScript</li><li>JSON</li><li>NLP</li></ul></dd></div>
+</dl>
+<a class="link" href="https://github.com/adi-21-4/chatbot" rel="noopener" target="_blank">Open the Student Query Bot repository</a>
 </article>
 </div>
-<p class="filter-empty" hidden="" id="filter-empty">No projects in this category yet. Try another category.</p>
-<a class="text-link all-projects-link" href="https://github.com/adi-21-4?tab=repositories" rel="noopener" target="_blank">More experiments on GitHub <span aria-hidden="true">↗</span></a>
+<div aria-hidden="true" class="work-stage" id="work-stage"><canvas id="work-canvas"></canvas></div>
+</div>
+<a class="link more-link" href="https://github.com/adi-21-4?tab=repositories" rel="noopener" target="_blank">More experiments on GitHub</a>
 </section>
-<section aria-labelledby="experience-title" class="section experience-section" id="experience">
-<div class="section-heading"><p class="section-marker handwritten">Work history · 2024—now</p><div class="section-heading-row"><h2 class="handwritten" id="experience-title">Experience &amp; education.</h2><p class="section-intro">Teams and projects that shaped how I build.</p></div></div><div class="experience-layout"><div class="timeline">
-<article class="timeline-item"><span class="timeline-year">OCT 2026—NOW</span><div class="timeline-content"><div class="timeline-heading"><h3>Frontend Associate</h3><span class="timeline-type">Product · Engineering</span></div><p class="timeline-org">Coneixement India</p><p>Managing a STEM quiz platform end to end while developing a WordPress block-theme refresh with Gutenberg, PHP, and theme.json, alongside product releases and SEO improvements.</p></div></article>
-<article class="timeline-item"><span class="timeline-year">NOV 2025—APR 2026</span><div class="timeline-content"><div class="timeline-heading"><h3>AI/ML Intern</h3><span class="timeline-type">AI · Web apps</span></div><p class="timeline-org">Hilwitz Solutions Pvt. Ltd.</p><p>Integrated AI capabilities into web applications and worked with Python, Flask, and scikit-learn on production-focused solutions.</p></div></article>
-<article class="timeline-item"><span class="timeline-year">MAR—SEP 2025</span><div class="timeline-content"><div class="timeline-heading"><h3>Intern — GenAI</h3><span class="timeline-type">GenAI · Knowledge graphs</span></div><p class="timeline-org">Maharashtra Knowledge Corporation Ltd.</p><p>Built a Flask and Vue employee directory, then explored multilingual Graph RAG for government scheme queries using Neo4j and a locally hosted LLM.</p></div></article>
-<article class="timeline-item"><span class="timeline-year">JUN—AUG 2024</span><div class="timeline-content"><div class="timeline-heading"><h3>Backend Development Workshop</h3><span class="timeline-type">Foundations · Full-stack</span></div><p class="timeline-org">Netcamp Solutions Pvt. Ltd.</p><p>Built REST APIs with Flask, designed SQL schemas, and strengthened the fundamentals of collaborative frontend development.</p></div></article>
+<section aria-labelledby="experience-title" class="section experience" id="experience">
+<div class="experience-layout">
+<div class="tower" id="tower"><canvas aria-hidden="true" id="tower-canvas"></canvas><div class="tower-labels" id="tower-labels"></div></div>
+<div class="experience-copy">
+<div class="section-head"><h2 id="experience-title">Experience and education</h2><p>Teams and projects that shaped how I build.</p></div>
+<ol class="roles">
+<li class="role" data-from="2026-10" data-to="now"><h3>Frontend Associate</h3><p class="role-org">Coneixement India</p><p class="role-when">Oct 2026 to now</p><p class="role-text">Managing a STEM quiz platform end to end while developing a WordPress block-theme refresh with Gutenberg, PHP, and theme.json, alongside product releases and SEO improvements.</p></li>
+<li class="role" data-from="2025-11" data-to="2026-04"><h3>AI/ML Intern</h3><p class="role-org">Hilwitz Solutions Pvt. Ltd.</p><p class="role-when">Nov 2025 to Apr 2026</p><p class="role-text">Integrated AI capabilities into web applications and worked with Python, Flask, and scikit-learn on production-focused solutions.</p></li>
+<li class="role" data-from="2025-03" data-to="2025-09"><h3>GenAI Intern</h3><p class="role-org">Maharashtra Knowledge Corporation Ltd.</p><p class="role-when">Mar to Sep 2025</p><p class="role-text">Built a Flask and Vue employee directory, then explored multilingual Graph RAG for government scheme queries using Neo4j and a locally hosted LLM.</p></li>
+<li class="role" data-from="2024-06" data-to="2024-08"><h3>Backend Development Workshop</h3><p class="role-org">Netcamp Solutions Pvt. Ltd.</p><p class="role-when">Jun to Aug 2024</p><p class="role-text">Built REST APIs with Flask, designed SQL schemas, and strengthened the fundamentals of collaborative frontend development.</p></li>
+<li class="role role-degree" data-degree><h3>BE Computer Engineering</h3><p class="role-org">Savitribai Phule Pune University</p><p class="role-when">2022 to 2026</p><p class="role-text">Honours in Data Science and ML. CGPA 7.9 / 10.</p></li>
+</ol>
 </div>
-<div class="journey-flight" id="journey-flight">
-<canvas aria-label="Scroll-linked 3D career timeline following Aditya’s current frontend role back through his AI internships and backend workshop." id="journey-scene" role="img"></canvas>
-<div aria-hidden="true" class="journey-stage-labels"><span data-journey-stage="0"><i>OCT 2026—NOW</i><b>Frontend Associate</b><small>Coneixement India</small></span><span data-journey-stage="1"><i>NOV 2025—APR 2026</i><b>AI/ML Intern</b><small>Hilwitz Solutions</small></span><span data-journey-stage="2"><i>MAR—SEP 2025</i><b>GenAI Intern</b><small>MKCL</small></span><span data-journey-stage="3"><i>JUN—AUG 2024</i><b>Backend Workshop</b><small>Netcamp Solutions</small></span></div>
-<div class="journey-caption" aria-hidden="true"><span>SCROLL TO TRACE THE CAREER</span><span>ROLE BY ROLE <b>·</b> 2024—2026</span></div>
-<div class="journey-fallback" aria-hidden="true"><i>FRONTEND</i><b>→</b><i>AI/ML</i><b>→</b><i>GENAI</i><b>→</b><i>BACKEND</i></div>
-</div>
-</div>
-<div class="education-card"><span aria-hidden="true" class="education-mark handwritten">✳</span><div><span class="section-marker">The foundation</span><h3>BE Computer Engineering <span>· Honours in Data Science &amp; ML</span></h3><p>Savitribai Phule Pune University <span>·</span> 2022—2026 <span>·</span> CGPA 7.9 / 10</p></div></div>
-</section>
-<section aria-labelledby="skills-title" class="toolkit-section" id="skills">
-<div class="toolkit-inner">
-<div class="toolkit-heading"><p class="section-marker handwritten">Tools I reach for</p><h2 class="handwritten" id="skills-title">Curiosity,<br/><span>with a toolkit.</span></h2><p>A map of the languages, frameworks, and tools I use to turn ideas into working software.</p></div>
-<div class="toolkit-groups">
-<article class="toolkit-group"><span class="toolkit-number">01</span><div><h3>Languages</h3><p>Python · C++ · Java · SQL · JavaScript · Kotlin · PHP</p></div><span class="toolkit-symbol" aria-hidden="true">⌘</span></article>
-<article class="toolkit-group"><span class="toolkit-number">02</span><div><h3>Frontend &amp; UI</h3><p>HTML · CSS · HTML templates · React · TypeScript · Vue.js · Vue Router · Pinia · Axios · Tailwind CSS · Vite · Recharts · React Router · Web Speech API</p></div><span class="toolkit-symbol" aria-hidden="true">◫</span></article>
-<article class="toolkit-group"><span class="toolkit-number">03</span><div><h3>WordPress &amp; CMS</h3><p>WordPress · Gutenberg · Block themes · Site Editor · theme.json · PHP theme functions · Search &amp; Query Loop blocks</p></div><span class="toolkit-symbol" aria-hidden="true">✳</span></article>
-<article class="toolkit-group"><span class="toolkit-number">04</span><div><h3>Backend &amp; APIs</h3><p>.NET · Flask · Flask-CORS · Flask-JWT-Extended · FastAPI · SQLAlchemy · Alembic · REST APIs · JWT · Authentication · Third-Party API Integration</p></div><span class="toolkit-symbol" aria-hidden="true">⇄</span></article>
-<article class="toolkit-group"><span class="toolkit-number">05</span><div><h3>Databases</h3><p>Microsoft SQL Server · MySQL · PostgreSQL · Neo4j</p></div><span class="toolkit-symbol" aria-hidden="true">▦</span></article>
-<article class="toolkit-group"><span class="toolkit-number">06</span><div><h3>AI &amp; Data</h3><p>LangChain · Scikit-Learn · Pandas · statsmodels · Anthropic API · Retrieval-Augmented Generation (RAG) · Knowledge Graphs</p></div><span class="toolkit-symbol" aria-hidden="true">∿</span></article>
-<article class="toolkit-group"><span class="toolkit-number">07</span><div><h3>Tools, testing &amp; quality</h3><p>Docker · Postman · pytest · Gunicorn · Technical SEO</p></div><span class="toolkit-symbol" aria-hidden="true">⚙</span></article>
-<article class="toolkit-group"><span class="toolkit-number">08</span><div><h3>Deployment &amp; infrastructure</h3><p>Render · Oracle Cloud</p></div><span class="toolkit-symbol" aria-hidden="true">↗</span></article>
-<article class="toolkit-group"><span class="toolkit-number">09</span><div><h3>Browser graphics &amp; interaction</h3><p>Canvas 2D · Three.js · WebGL · Manifest V3 · localStorage</p></div><span class="toolkit-symbol" aria-hidden="true">◉</span></article>
-</div>
-</div>
-</section><section aria-labelledby="about-title" class="section about-section" id="about">
-<div class="section-heading"><p class="section-marker handwritten">A little about me</p><div class="section-heading-row"><h2 class="handwritten" id="about-title">About Aditya.</h2><p class="section-intro">Computer engineer in Pune, India.</p></div></div>
-<div class="about-copy"><p>I’m Aditya, a computer engineering student who enjoys working out how things work and making practical software. My projects span full-stack products, applied AI, data, and backend systems.</p><p>I care about thoughtful interfaces, useful tools, and the details that make software feel clear. I learn by building and by working through unfamiliar problems with people who care about their craft.</p></div>
-<div class="about-meta"><div><span>Based in</span><b>Pune, India</b></div><div><span>Education</span><b>BE Computer Engineering<br/>Honours in Data Science &amp; ML</b></div><div><span>Current curiosities</span><b>Product engineering · Graph RAG · Data storytelling</b></div></div>
-</section>
-<section aria-labelledby="notes-title" class="section writing-section" id="notes">
-<div class="section-heading"><p class="section-marker handwritten">Notes &amp; research</p><div class="section-heading-row"><h2 class="handwritten" id="notes-title">Writing &amp; research.</h2><p class="section-intro">Research and writing threads behind the code.</p></div></div>
-<div class="writing-grid">
-<article class="writing-card"><span class="writing-type">Research · Multilingual AI</span><h3>Conversational Chatbot for Government Schemes</h3><p>Neo4j knowledge graphs, local LLMs, and a multilingual voice interface for answering questions about public schemes.</p><div class="writing-foot"><span>With Anshul Dhore, Girija Dahiphale &amp; team</span><span>Unpublished</span></div></article>
-<article class="writing-card"><span class="writing-type">Article · Quantum computing</span><h3>Understanding Quantum Computers</h3><p>A first-principles introduction to quantum computing, written for the MMCOE yearly magazine.</p><div class="writing-foot"><span>With Pratham Dixit &amp; Avdhut Pithe</span><span>2024</span></div></article>
 </div>
 </section>
-<section aria-labelledby="contact-title" class="contact-section" id="contact">
-<div class="contact-inner"><div><p class="section-marker handwritten">Contact</p><h2 class="handwritten" id="contact-title">Let’s work together.</h2><p>I’d love to hear what you’re building, exploring, or trying to make better.</p><a class="contact-email" href="mailto:adityajoshi0921@gmail.com">Send me a note <span aria-hidden="true">↗</span></a></div><div class="contact-links"><a href="https://linkedin.com/in/adityajoshitech" rel="noopener" target="_blank"><span>LinkedIn</span><b>Let’s connect</b><i aria-hidden="true">↗</i></a><a href="https://instagram.com/adi_21_04" rel="noopener" target="_blank"><span>Instagram</span><b>@adi_21_04</b><i aria-hidden="true">↗</i></a><a href="https://github.com/adi-21-4" rel="noopener" target="_blank"><span>GitHub</span><b>See what I’m building</b><i aria-hidden="true">↗</i></a><a href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank"><span>Résumé</span><b>Open PDF</b><i aria-hidden="true">↗</i></a></div></div>
+<section aria-labelledby="skills-title" class="skills" id="skills">
+<div class="section">
+<div class="section-head"><h2 id="skills-title">Curiosity, with a toolkit</h2><p>The languages, frameworks, and tools I use to turn ideas into working software.</p></div>
+<div class="kit" id="kit">
+<div aria-labelledby="kit-projects" class="kit-row" role="group"><p id="kit-projects">Projects</p><div><button aria-pressed="false" class="kit-pick" data-pick="salescope" type="button">SalesCope</button><button aria-pressed="false" class="kit-pick" data-pick="counting-stars" type="button">Counting Stars</button><button aria-pressed="false" class="kit-pick" data-pick="graph-rag" type="button">Schemes Graph RAG</button><button aria-pressed="false" class="kit-pick" data-pick="ascii-habitat" type="button">ASCII Habitat</button><button aria-pressed="false" class="kit-pick" data-pick="movie-recommender" type="button">Movie Recommender</button><button aria-pressed="false" class="kit-pick" data-pick="student-bot" type="button">Student Query Bot</button><button aria-pressed="false" class="kit-pick" data-pick="this-site" type="button">This site</button></div></div>
+<div aria-labelledby="kit-roles" class="kit-row" role="group"><p id="kit-roles">Roles</p><div><button aria-pressed="false" class="kit-pick" data-pick="frontend-associate" type="button">Frontend Associate</button><button aria-pressed="false" class="kit-pick" data-pick="ai-ml-intern" type="button">AI/ML Intern</button><button aria-pressed="false" class="kit-pick" data-pick="genai-intern" type="button">GenAI Intern</button><button aria-pressed="false" class="kit-pick" data-pick="backend-workshop" type="button">Backend Workshop</button></div></div>
+<p class="kit-status" id="kit-status" role="status">Pick a project or role to light up its tools, or pick an underlined tool to see where I used it.</p>
+</div>
+<dl class="skill-grid">
+<div><dt>Languages</dt><dd><ul><li data-in="salescope counting-stars graph-rag movie-recommender ai-ml-intern">Python</li><li>C++</li><li>Java</li><li data-in="backend-workshop">SQL</li><li data-in="counting-stars graph-rag student-bot this-site">JavaScript</li><li>Kotlin</li><li data-in="student-bot frontend-associate">PHP</li></ul></dd></div>
+<div><dt>Frontend &amp; UI</dt><dd><ul><li data-in="salescope counting-stars graph-rag ascii-habitat movie-recommender student-bot this-site">HTML</li><li data-in="salescope counting-stars graph-rag ascii-habitat student-bot this-site">CSS</li><li data-in="movie-recommender">HTML templates</li><li data-in="salescope">React</li><li data-in="salescope ascii-habitat">TypeScript</li><li data-in="counting-stars graph-rag genai-intern">Vue.js</li><li data-in="counting-stars">Vue Router</li><li data-in="counting-stars">Pinia</li><li data-in="salescope counting-stars graph-rag">Axios</li><li data-in="salescope counting-stars graph-rag">Tailwind CSS</li><li data-in="salescope counting-stars graph-rag ascii-habitat">Vite</li><li data-in="salescope">Recharts</li><li data-in="salescope">React Router</li><li data-in="graph-rag">Web Speech API</li></ul></dd></div>
+<div><dt>WordPress &amp; CMS</dt><dd><ul><li data-in="frontend-associate">WordPress</li><li data-in="frontend-associate">Gutenberg</li><li data-in="frontend-associate">Block themes</li><li>Site Editor</li><li data-in="frontend-associate">theme.json</li><li data-in="frontend-associate">PHP theme functions</li><li>Search &amp; Query Loop blocks</li></ul></dd></div>
+<div><dt>Backend &amp; APIs</dt><dd><ul><li>.NET</li><li data-in="counting-stars graph-rag movie-recommender ai-ml-intern genai-intern backend-workshop">Flask</li><li data-in="counting-stars graph-rag">Flask-CORS</li><li data-in="counting-stars">Flask-JWT-Extended</li><li data-in="salescope">FastAPI</li><li data-in="salescope counting-stars">SQLAlchemy</li><li data-in="salescope">Alembic</li><li data-in="backend-workshop">REST APIs</li><li data-in="salescope counting-stars">JWT</li><li data-in="salescope counting-stars">Authentication</li><li data-in="salescope counting-stars">Third-Party API Integration</li></ul></dd></div>
+<div><dt>Databases</dt><dd><ul><li>Microsoft SQL Server</li><li>MySQL</li><li data-in="salescope counting-stars">PostgreSQL</li><li data-in="graph-rag genai-intern">Neo4j</li></ul></dd></div>
+<div><dt>AI &amp; Data</dt><dd><ul><li>LangChain</li><li data-in="movie-recommender ai-ml-intern">Scikit-Learn</li><li data-in="salescope movie-recommender">Pandas</li><li>statsmodels</li><li data-in="salescope">Anthropic API</li><li data-in="graph-rag genai-intern">Retrieval-Augmented Generation (RAG)</li><li data-in="graph-rag genai-intern">Knowledge Graphs</li><li data-in="graph-rag student-bot">Natural Language Processing (NLP)</li></ul></dd></div>
+<div><dt>Tools, testing &amp; quality</dt><dd><ul><li data-in="salescope">Docker</li><li>Postman</li><li data-in="salescope">pytest</li><li data-in="counting-stars">Gunicorn</li><li data-in="frontend-associate">Technical SEO</li></ul></dd></div>
+<div><dt>Deployment &amp; infrastructure</dt><dd><ul><li>Render</li><li>Oracle Cloud</li></ul></dd></div>
+<div><dt>Browser graphics &amp; interaction</dt><dd><ul><li data-in="ascii-habitat">Canvas 2D</li><li data-in="this-site">Three.js</li><li data-in="this-site">WebGL</li><li data-in="ascii-habitat">Manifest V3</li><li data-in="ascii-habitat graph-rag this-site">localStorage</li></ul></dd></div>
+</dl>
+</div>
+</section>
+<section aria-labelledby="about-title" class="section about" id="about">
+<h2 id="about-title">About Aditya</h2>
+<div class="about-copy"><p>I’m Aditya, a computer engineer who enjoys working out how things work and making practical software. My projects span full-stack products, applied AI, data, and backend systems.</p><p>I care about thoughtful interfaces, useful tools, and the details that make software feel clear. I learn by building and by working through unfamiliar problems with people who care about their craft.</p>
+<dl class="about-facts"><div><dt>Based in</dt><dd>Pune, India</dd></div><div><dt>Curious about</dt><dd>Product engineering, Graph RAG, data storytelling</dd></div></dl></div>
+</section>
+<section aria-labelledby="notes-title" class="section notes" id="notes">
+<h2 id="notes-title">Writing and research</h2>
+<div class="note-grid">
+<article class="note"><h3>Conversational Chatbot for Government Schemes</h3><p>Neo4j knowledge graphs, local LLMs, and a multilingual voice interface for answering questions about public schemes.</p><p class="note-meta">Unpublished research on multilingual AI, with Anshul Dhore, Girija Dahiphale and team</p></article>
+<article class="note"><h3>Understanding Quantum Computers</h3><p>A first-principles introduction to quantum computing, written for the MMCOE yearly magazine.</p><p class="note-meta">Article, 2024, with Pratham Dixit and Avdhut Pithe</p></article>
+</div>
+</section>
+<section aria-labelledby="contact-title" class="contact" id="contact">
+<div class="section contact-inner">
+<div><h2 id="contact-title">Let’s work together</h2><p>I’d love to hear what you’re building, exploring, or trying to make better.</p><a class="button button-primary" href="mailto:adityajoshi0921@gmail.com">Send me a note</a></div>
+<ul class="contact-links">
+<li><a href="https://linkedin.com/in/adityajoshitech" rel="noopener" target="_blank"><b>LinkedIn</b><span>Let’s connect</span></a></li>
+<li><a href="https://github.com/adi-21-4" rel="noopener" target="_blank"><b>GitHub</b><span>See what I’m building</span></a></li>
+<li><a href="https://instagram.com/adi_21_04" rel="noopener" target="_blank"><b>Instagram</b><span>@adi_21_04</span></a></li>
+<li><a href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank"><b>Résumé</b><span>Open PDF</span></a></li>
+</ul>
+</div>
 </section>
 </main>
-<footer class="site-footer"><a class="footer-name handwritten" href="#top">Aditya Joshi</a><p>Pune, India <span>·</span> <span id="current-year">2026</span></p><div class="footer-actions"><a class="back-top" href="#top">Back to top ↑</a></div></footer>
-<script defer="" src="script.js?v=17"></script><script type="module" src="scene.js?v=13"></script>
+<footer class="site-footer"><p>Aditya Joshi, Pune, India, <span id="current-year">2026</span></p><a class="link" href="#top">Back to top</a></footer>
+<script defer src="script.js?v=19"></script><script type="module" src="scene.js?v=16"></script>
 </body>
 </html>

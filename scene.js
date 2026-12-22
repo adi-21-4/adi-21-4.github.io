@@ -1,589 +1,785 @@
 import * as THREE from './assets/vendor/three.min.js';
 
-const canvas = document.querySelector('#hero-scene');
-const frame = canvas?.closest('.scene-frame');
-const fallback = frame?.querySelector('.scene-fallback');
-const pauseButton = document.querySelector('#scene-toggle');
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-
-if (canvas && frame) {
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  } catch (error) {
-    console.info('3D story map is using its CSS fallback.', error);
-  }
-
-  if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(37, 1, .1, 40);
-    camera.position.set(0, 0, 6.2);
-    const rig = new THREE.Group();
-    scene.add(rig);
-    const ambientLight = new THREE.AmbientLight(0x98a9c3, 1.25);
-    scene.add(ambientLight);
-    const key = new THREE.DirectionalLight(0xf5f7ff, 2.5);
-    key.position.set(-2.5, 3.5, 4);
-    scene.add(key);
-    const limeLight = new THREE.PointLight(0xc8ff36, 5, 5, 2);
-    limeLight.position.set(.2, .8, 2.2);
-    scene.add(limeLight);
-    const blueLight = new THREE.PointLight(0x638cff, 4, 4, 2);
-    blueLight.position.set(-1.7, -.2, 1.5);
-    scene.add(blueLight);
-
-    const themePalette = new Map([[0x172231,0xf1f0e8],[0x080e18,0xd0d5cd],[0x0c121c,0xfffefa],[0x638cff,0x2855d9],[0xc8ff36,0x426f00],[0xcbd8ec,0x3c4654],[0x53657c,0x586473],[0x73e5e0,0x007c79],[0xf2c779,0x8a5b0b],[0x243315,0xdce6c6],[0x19220c,0xc5d0a8],[0x182333,0xe4e8ea],[0x293516,0xd8e2bd],[0x263513,0xc1d1a1],[0x7ebc24,0x567d16],[0x426b13,0xc6d4a9],[0x9dacbf,0x647384],[0x93a5c0,0x5d6e82],[0x0a1019,0xe7e8e4],[0x202a39,0xc4ccd4]]);
-    const themeMaterials = [];
-    const themeMaterial = (material, lightColor = themePalette.get(material.color.getHex()), lightEmissive = themePalette.get(material.emissive?.getHex())) => {
-      material.userData.themeColors = { dark: material.color.getHex(), light: lightColor ?? material.color.getHex() };
-      if (material.emissive) material.userData.themeEmissive = { dark: material.emissive.getHex(), light: lightEmissive ?? material.emissive.getHex() };
-      themeMaterials.push(material);
-      return material;
-    };
-    const mat = (color, extra = {}) => themeMaterial(new THREE.MeshStandardMaterial({ color, metalness: .34, roughness: .38, ...extra }));
-    const basic = (color, options = {}) => themeMaterial(new THREE.MeshBasicMaterial({ color, toneMapped: false, ...options }));
-    const dark = mat(0x172231, { metalness: .48, roughness: .32, emissive: 0x080e18, emissiveIntensity: .5 });
-    const screenMat = basic(0x0c121c);
-    const edgeBlue = basic(0x638cff);
-    const edgeLime = basic(0xc8ff36);
-    const pale = basic(0xcbd8ec);
-    const dim = basic(0x53657c);
-    const cyan = basic(0x73e5e0);
-    const gold = basic(0xf2c779);
-
-    const addBox = (parent, size, position, material, bevel = 0) => {
-      const geometry = new THREE.BoxGeometry(...size);
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(...position);
-      parent.add(mesh);
-      return mesh;
-    };
-    const addLine = (parent, points, material, radius = .009) => {
-      const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, radius, 6, false), material);
-      parent.add(tube);
-      return { curve, mesh: tube };
-    };
-
-    // Three miniature scenes make the work legible: a student question, connected knowledge, and a usable result.
-    const input = new THREE.Group();
-    input.position.set(-1.54, .03, .06);
-    rig.add(input);
-    addBox(input, [.86, 1.03, .12], [0, 0, 0], dark);
-    addBox(input, [.76, .92, .018], [0, 0, .067], screenMat);
-    addBox(input, [.52, .025, .014], [-.02, .31, .082], edgeBlue);
-    addBox(input, [.54, .11, .018], [.055, .12, .085], mat(0x243315, { emissive: 0x19220c, emissiveIntensity: .45 }));
-    addBox(input, [.43, .018, .015], [.0, .14, .1], edgeLime);
-    addBox(input, [.34, .018, .015], [-.045, .08, .1], pale);
-    addBox(input, [.28, .018, .015], [-.075, -.12, .1], dim);
-    addBox(input, [.38, .018, .015], [-.025, -.2, .1], dim);
-    const questionMark = new THREE.Mesh(new THREE.TorusGeometry(.075, .014, 6, 24, Math.PI * 1.5), edgeLime);
-    questionMark.position.set(.22, -.38, .1);
-    questionMark.rotation.z = Math.PI * .15;
-    input.add(questionMark);
-    const qDot = new THREE.Mesh(new THREE.SphereGeometry(.014, 8, 8), edgeLime);
-    qDot.position.set(.22, -.49, .1);
-    input.add(qDot);
-
-    const output = new THREE.Group();
-    output.position.set(1.54, .03, .06);
-    rig.add(output);
-    addBox(output, [.86, 1.03, .12], [0, 0, 0], dark);
-    addBox(output, [.76, .92, .018], [0, 0, .067], screenMat);
-    addBox(output, [.51, .025, .014], [-.015, .31, .082], edgeLime);
-    const resultRows = [
-      { y: .14, color: edgeBlue, width: .49 },
-      { y: -.035, color: cyan, width: .39 },
-      { y: -.21, color: gold, width: .44 },
-    ];
-    resultRows.forEach(({ y, color, width }) => {
-      addBox(output, [.6, .13, .018], [0, y, .085], mat(0x182333, { roughness: .8 }));
-      addBox(output, [.035, .07, .014], [-.25, y, .1], color);
-      addBox(output, [width * .55, .014, .012], [.055, y + .02, .102], pale);
-      addBox(output, [width * .35, .012, .012], [-.005, y - .025, .102], dim);
-    });
-    addBox(output, [.52, .035, .018], [0, -.39, .087], mat(0x293516, { emissive: 0x263513, emissiveIntensity: .5 }));
-
-    const graph = new THREE.Group();
-    graph.position.set(0, .02, .18);
-    rig.add(graph);
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.29, 1), mat(0x7ebc24, { metalness: .48, roughness: .26, emissive: 0x426b13, emissiveIntensity: .72, flatShading: true }));
-    graph.add(core);
-    const coreRing = new THREE.Mesh(new THREE.TorusGeometry(.39, .008, 5, 80), basic(0xc8ff36, { transparent: true, opacity: .56 }));
-    coreRing.rotation.x = .82;
-    graph.add(coreRing);
-    const graphPoints = [
-      new THREE.Vector3(-.52, .48, -.05), new THREE.Vector3(.48, .49, -.04),
-      new THREE.Vector3(-.58, -.37, .02), new THREE.Vector3(.55, -.43, -.02),
-      new THREE.Vector3(0, .72, -.2), new THREE.Vector3(0, -.7, -.18),
-    ];
-    const graphNodes = [];
-    const graphLines = [];
-    graphPoints.forEach((point, index) => {
-      const branchCurve = new THREE.QuadraticBezierCurve3(point, point.clone().multiplyScalar(.42), new THREE.Vector3(0, 0, 0));
-      const line = new THREE.Mesh(new THREE.TubeGeometry(branchCurve, 22, .006, 5, false), basic(index % 2 ? 0x638cff : 0x9dacbf, { transparent: true, opacity: .38 }));
-      graph.add(line);
-      const node = new THREE.Mesh(new THREE.SphereGeometry(index > 3 ? .065 : .085, 14, 14), index % 2 ? edgeBlue : pale);
-      node.position.copy(point);
-      graph.add(node);
-      graphNodes.push({ mesh: node, phase: index * .73 });
-      graphLines.push(line);
-    });
-
-    const routeMaterial = basic(0x93a5c0, { transparent: true, opacity: .48 });
-    const routeGlow = basic(0xc8ff36, { transparent: true, opacity: .68 });
-    const routeIn = addLine(rig, [[-.96, .03, .23], [-.72, .03, .35], [-.48, .03, .35]], routeMaterial, .009);
-    const routeOut = addLine(rig, [[.48, .03, .35], [.72, .03, .35], [.96, .03, .23]], routeMaterial, .009);
-    addLine(rig, [[-.96, .03, .23], [-.72, .03, .35], [-.48, .03, .35]], routeGlow, .0025);
-    addLine(rig, [[.48, .03, .35], [.72, .03, .35], [.96, .03, .23]], routeGlow, .0025);
-    const routes = [routeIn.curve, routeOut.curve];
-    const particleGeometry = new THREE.SphereGeometry(.027, 10, 10);
-    const particleMaterials = [edgeLime, edgeBlue, cyan, gold];
-    const packets = [];
-    routes.forEach((curve, routeIndex) => {
-      for (let i = 0; i < 3; i += 1) {
-        const particle = new THREE.Mesh(particleGeometry, particleMaterials[(i + routeIndex) % particleMaterials.length]);
-        rig.add(particle);
-        packets.push({ particle, curve, phase: i / 3 + routeIndex * .28, routeIndex });
-      }
-    });
-
-    // Soft landing plane and technical grid anchor the small objects without spinning the whole composition.
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.1), basic(0x0a1019, { transparent: true, opacity: .32 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set(0, -1.03, -.4);
-    rig.add(ground);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(3.58, .035, .62), mat(0x202a39, { metalness: .52, roughness: .42 }));
-    base.position.set(0, -.62, -.22);
-    rig.add(base);
-    const annotations = new Map([...frame.querySelectorAll('[data-stage-label]')].map((el) => [el.dataset.stageLabel, el]));
-    const stageAnchors = [
-      { id: 'input', object: input, offsetY: -58 },
-      { id: 'graph', object: graph, offsetY: -96 },
-      { id: 'output', object: output, offsetY: -58 },
-    ];
-    const projected = new THREE.Vector3();
-
-    let width = 1, height = 1, lastTime = 0, elapsed = 0, visible = true;
-    let paused = motionPreference.matches || pauseButton?.getAttribute('aria-pressed') === 'true';
-    let goalX = 0, goalY = 0;
-    const resize = () => {
-      const rect = frame.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      camera.aspect = width / height;
-      camera.position.z = width < 420 ? 6.55 : width < 700 ? 6.25 : 5.9;
-      rig.scale.setScalar(width < 420 ? .84 : width < 700 ? .92 : 1);
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-      positionAnnotations();
-      renderer.render(scene, camera);
-    };
-    const applySceneTheme = () => {
-      const light = document.documentElement.dataset.theme === 'light';
-      themeMaterials.forEach((material) => {
-        const colors = material.userData.themeColors;
-        material.color.setHex(light ? colors.light : colors.dark);
-        const emissive = material.userData.themeEmissive;
-        if (emissive) material.emissive.setHex(light ? 0x000000 : emissive.dark);
-      });
-      ambientLight.color.setHex(light ? 0x63717e : 0x98a9c3);
-      ambientLight.intensity = light ? 1.45 : 1.25;
-      key.color.setHex(light ? 0xffffff : 0xf5f7ff);
-      key.intensity = light ? 1.35 : 2.5;
-      limeLight.color.setHex(light ? 0x426f00 : 0xc8ff36);
-      limeLight.intensity = light ? 1.4 : 5;
-      blueLight.color.setHex(light ? 0x2855d9 : 0x638cff);
-      blueLight.intensity = light ? 1.1 : 4;
-      renderer.toneMappingExposure = light ? .94 : 1.12;
-      renderer.render(scene, camera);
-    };
-    const themeObserver = new MutationObserver(applySceneTheme);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const positionAnnotations = () => stageAnchors.forEach(({ id, object, offsetY }) => {
-      const annotation = annotations.get(id);
-      if (!annotation) return;
-      object.getWorldPosition(projected);
-      projected.project(camera);
-      const x = (projected.x * .5 + .5) * width;
-      const y = (-projected.y * .5 + .5) * height + offsetY * Math.min(width / 560, 1.2);
-      annotation.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`;
-      annotation.style.opacity = projected.z > 1 ? '0' : '1';
-    });
-    const sizeObserver = new ResizeObserver(resize);
-    sizeObserver.observe(frame);
-    resize();
-    applySceneTheme();
-    if (fallback) fallback.hidden = true;
-
-    const render = (time = 0) => {
-      const dt = Math.min((time - lastTime) / 1000 || 0, .05);
-      lastTime = time;
-      if (!paused && visible && !document.hidden) {
-        elapsed += dt;
-        // Deliberately calm product motion: a question enters, crosses a live graph, and resolves into a UI.
-        rig.rotation.y += (goalY + Math.sin(elapsed * .23) * .018 - rig.rotation.y) * (1 - Math.exp(-2.4 * dt));
-        rig.rotation.x += (goalX + Math.sin(elapsed * .31) * .012 - rig.rotation.x) * (1 - Math.exp(-2.4 * dt));
-        graph.rotation.y = Math.sin(elapsed * .38) * .08;
-        graph.rotation.x = Math.sin(elapsed * .27) * .035;
-        core.rotation.y = elapsed * .16;
-        core.rotation.x = Math.sin(elapsed * .55) * .08;
-        core.scale.setScalar(1 + Math.sin(elapsed * 1.1) * .025);
-        coreRing.material.opacity = .43 + (Math.sin(elapsed * 1.1) + 1) * .12;
-        coreRing.rotation.z = elapsed * .14;
-        graphNodes.forEach(({ mesh, phase }) => {
-          const glow = .85 + (Math.sin(elapsed * 1.8 + phase) + 1) * .35;
-          mesh.scale.setScalar(glow);
-        });
-        packets.forEach(({ particle, curve, phase, routeIndex }) => {
-          const progress = (elapsed * .18 + phase) % 1;
-          particle.position.copy(curve.getPointAt(progress));
-          particle.scale.setScalar(.7 + Math.sin(progress * Math.PI) * .5);
-          if (routeIndex === 0) particle.material = progress > .45 ? edgeLime : cyan;
-          else particle.material = progress > .45 ? edgeLime : edgeBlue;
-        });
-        limeLight.intensity = document.documentElement.dataset.theme === 'light'
-          ? .9 + Math.sin(elapsed * 1.25) * .12
-          : 4.2 + Math.sin(elapsed * 1.25) * .8;
-
-        positionAnnotations();
-
-        renderer.render(scene, camera);
-      }
-      if (!visible || document.hidden) lastTime = time;
-    };
-    renderer.render(scene, camera);
-    if (!paused) renderer.setAnimationLoop(render);
-
-    frame.addEventListener('pointermove', (event) => {
-      if (motionPreference.matches) return;
-      const rect = frame.getBoundingClientRect();
-      goalY = ((event.clientX - rect.left) / rect.width - .5) * .025;
-      goalX = ((event.clientY - rect.top) / rect.height - .5) * -.018;
-    }, { passive: true });
-    frame.addEventListener('pointerleave', () => { goalX = 0; goalY = 0; }, { passive: true });
-
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      lastTime = 0;
-      renderer.setAnimationLoop(!paused && visible && !document.hidden ? render : null);
-    }, { threshold: 0 });
-    visibilityObserver.observe(frame);
-    const refreshMotion = () => {
-      paused = motionPreference.matches || pauseButton?.getAttribute('aria-pressed') === 'true';
-      if (pauseButton) {
-        const userPaused = pauseButton.getAttribute('aria-pressed') === 'true';
-        pauseButton.querySelector('span:last-child').textContent = userPaused ? 'Resume motion' : 'Pause motion';
-        pauseButton.setAttribute('aria-label', userPaused ? 'Resume 3D animation' : 'Pause 3D animation');
-      }
-      renderer.setAnimationLoop(!paused && visible && !document.hidden ? render : null);
-      renderer.render(scene, camera);
-    };
-    pauseButton?.addEventListener('click', () => {
-      pauseButton.setAttribute('aria-pressed', String(pauseButton.getAttribute('aria-pressed') !== 'true'));
-      refreshMotion();
-    });
-    motionPreference.addEventListener?.('change', refreshMotion);
-    document.addEventListener('visibilitychange', () => {
-      lastTime = 0;
-      renderer.setAnimationLoop(!paused && visible && !document.hidden ? render : null);
-    });
-
-    addEventListener('pagehide', () => {
-      renderer.setAnimationLoop(null);
-      visibilityObserver.disconnect();
-      sizeObserver.disconnect();
-      themeObserver.disconnect();
-      scene.traverse((object) => {
-        object.geometry?.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.filter(Boolean).forEach((material) => {
-          for (const key in material) if (material[key]?.isTexture) material[key].dispose();
-          material.dispose();
-        });
-      });
-      renderer.dispose();
-      renderer.forceContextLoss();
-    }, { once: true });
-  }
-}
-
-
-
-
-
-
-
-
-
-
-
-// A scroll-linked 3D timeline mirrors the real roles listed in the experience section.
-const journeyCanvas = document.querySelector('#journey-scene');
-const journeyFrame = journeyCanvas?.closest('.journey-flight');
-const careerSection = journeyFrame?.closest('.experience-section');
-const journeyFallback = journeyFrame?.querySelector('.journey-fallback');
-const journeyStages = [...(journeyFrame?.querySelectorAll('[data-journey-stage]') ?? [])];
-const careerEntries = [...(careerSection?.querySelectorAll('.timeline-item') ?? [])];
+/*
+ * Three interactive scenes, all drawn from facts already in the page markup:
+ *   1. graph: projects and the tools they share. Pull, turn, pick.
+ *   2. blocks: one field of blocks that rebuilds into each project.
+ *   3. tower: roles stacked on a real calendar, block height = months.
+ * Every scene renders only while something is moving.
+ */
+const root = document.documentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = THREE.MathUtils.clamp;
+const damp = THREE.MathUtils.damp;
 
-if (journeyCanvas && journeyFrame) {
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas: journeyCanvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  } catch (error) {
-    console.info('Career timeline is using its CSS fallback.', error);
+/* Theme colours are OKLCH tokens in CSS; a 1px canvas turns them into sRGB for Three.js. */
+const swatch = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+const token = (name) => {
+  swatch.clearRect(0, 0, 1, 1);
+  swatch.fillStyle = getComputedStyle(root).getPropertyValue(name).trim();
+  swatch.fillRect(0, 0, 1, 1);
+  const [r, g, b] = swatch.getImageData(0, 0, 1, 1).data;
+  return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+};
+
+const createStage = (canvas, { fov = 32, frame, resize, theme }) => {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(fov, 1, .1, 200);
+  const rig = new THREE.Group();
+  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+  sun.position.set(-3, 6, 7);
+  scene.add(rig, sun, new THREE.HemisphereLight(0xffffff, 0x9aa58a, 1.7));
+
+  const stage = { renderer, scene, camera, rig, width: 1, height: 1 };
+  let onScreen = false;
+  let running = false;
+  let last = 0;
+  const tick = (now) => {
+    const dt = last ? Math.min((now - last) / 1000, .05) : 1 / 60;
+    last = now;
+    const moving = frame(dt);
+    renderer.render(scene, camera);
+    if (!moving || !onScreen) { running = false; renderer.setAnimationLoop(null); }
+  };
+  stage.wake = () => {
+    if (running || !onScreen) return;
+    running = true;
+    last = 0;
+    renderer.setAnimationLoop(tick);
+  };
+  const measure = () => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    Object.assign(stage, { width, height });
+    camera.aspect = width / height;
+    renderer.setSize(width, height, false);
+    resize(stage);
+    camera.updateProjectionMatrix();
+    frame(0);
+    renderer.render(scene, camera);
+    stage.wake();
+  };
+  stage.start = () => {
+    theme();
+    new ResizeObserver(measure).observe(canvas);
+    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; stage.wake(); }).observe(canvas);
+    new MutationObserver(() => { theme(); frame(0); renderer.render(scene, camera); stage.wake(); })
+      .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    canvas.addEventListener('webglcontextrestored', measure);
+    reduceMotion.addEventListener('change', stage.wake);
+  };
+  const point = new THREE.Vector3();
+  stage.toScreen = (vector, parent) => {
+    point.copy(vector);
+    parent.localToWorld(point).project(camera);
+    return { x: (point.x * .5 + .5) * stage.width, y: (-point.y * .5 + .5) * stage.height, depth: point.z };
+  };
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  stage.rayAt = (x, y) => {
+    raycaster.setFromCamera(ndc.set((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2), camera);
+    return raycaster;
+  };
+  return stage;
+};
+
+/* Turning by drag, with inertia. home = null keeps the angle; otherwise it eases back. */
+const createTurn = (yaw, pitch, { home = true, limit = .7 } = {}) => ({
+  yaw, pitch, vy: 0, held: false,
+  drag(dx, dy) {
+    this.yaw += dx * .008;
+    this.pitch = clamp(this.pitch + dy * .006, pitch - limit, pitch + limit);
+    this.vy = dx * .008 * 60;
+  },
+  reset() { this.vy = 0; this.returning = true; },
+  update(dt, group) {
+    if (!this.held) {
+      if (reduceMotion.matches) this.vy = 0;
+      this.yaw += this.vy * dt;
+      this.vy = damp(this.vy, 0, 4, dt);
+      if (home || this.returning) {
+        const speed = reduceMotion.matches ? 1000 : 3;
+        this.yaw = damp(this.yaw, yaw, speed, dt);
+        this.pitch = damp(this.pitch, pitch, speed, dt);
+        if (Math.abs(this.yaw - yaw) + Math.abs(this.pitch - pitch) < .002) this.returning = false;
+      }
+    }
+    group.rotation.set(this.pitch, this.yaw, 0);
+    const away = home || this.returning ? Math.abs(this.yaw - yaw) + Math.abs(this.pitch - pitch) : 0;
+    return Math.abs(this.vy) > .01 || (away > .002 && !this.held);
+  },
+});
+
+/* One pointer contract for all scenes: down, drag, tap, hover. */
+const bindPointer = (canvas, { down, drag, up, tap, hover, leave }) => {
+  let active = null;
+  const locate = (event) => {
+    const box = canvas.getBoundingClientRect();
+    return { x: event.clientX - box.left, y: event.clientY - box.top, touch: event.pointerType === 'touch' };
+  };
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || active) return;
+    const at = locate(event);
+    active = { id: event.pointerId, start: at, last: at, moved: false };
+    canvas.setPointerCapture(event.pointerId);
+    down?.(at);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    const at = locate(event);
+    if (!active) { hover?.(at); return; }
+    if (event.pointerId !== active.id) return;
+    if (!active.moved && Math.hypot(at.x - active.start.x, at.y - active.start.y) < 6) return;
+    active.moved = true;
+    drag?.(at, at.x - active.last.x, at.y - active.last.y);
+    active.last = at;
+  });
+  const finish = (event) => {
+    if (!active || event.pointerId !== active.id) return;
+    const { moved, last } = active;
+    active = null;
+    up?.();
+    if (!moved && event.type === 'pointerup') tap?.(last);
+  };
+  canvas.addEventListener('pointerup', finish);
+  canvas.addEventListener('pointercancel', finish);
+  canvas.addEventListener('pointerleave', () => { if (!active) leave?.(); });
+};
+
+const listText = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+const projectCards = [...document.querySelectorAll('.project')];
+
+/* 1. The project graph */
+const startGraph = () => {
+  const wrap = document.getElementById('graph');
+  const canvas = document.getElementById('graph-canvas');
+  const labels = document.getElementById('graph-labels');
+  const status = document.getElementById('graph-status');
+  const link = document.getElementById('graph-link');
+  const resetButton = document.getElementById('graph-reset');
+  const intro = status.textContent;
+
+  const nodes = [];
+  const edges = [];
+  const tools = new Map();
+  projectCards.forEach((card) => {
+    const project = { kind: 'project', name: card.querySelector('h3').textContent, short: card.dataset.short, id: card.id, near: [] };
+    nodes.push(project);
+    card.querySelectorAll('.stack li').forEach(({ textContent: name }) => {
+      if (!tools.has(name)) { tools.set(name, { kind: 'tool', name, near: [] }); nodes.push(tools.get(name)); }
+      const tool = tools.get(name);
+      edges.push([project, tool]);
+      project.near.push(tool);
+      tool.near.push(project);
+    });
+  });
+  nodes.forEach((node, i) => {
+    node.shared = node.kind === 'tool' && node.near.length > 1;
+    node.radius = node.kind === 'project' ? .42 : .13 + .07 * (node.near.length - 1);
+    // Fibonacci start: deterministic, so the map looks the same on every visit.
+    const y = 1 - (2 * i + 1) / nodes.length;
+    const a = i * 2.39996;
+    node.home = new THREE.Vector3(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)).multiplyScalar(3);
+    node.velocity = new THREE.Vector3();
+  });
+  const delta = new THREE.Vector3();
+  for (let step = 0; step < 420; step += 1) {
+    const heat = .09 * (1 - step / 420) + .004;
+    nodes.forEach((node) => node.velocity.copy(node.home).multiplyScalar(-.42).setZ(node.home.z * -1.1));
+    for (let i = 0; i < nodes.length; i += 1) {
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        delta.subVectors(nodes[i].home, nodes[j].home);
+        const both = nodes[i].kind === 'project' && nodes[j].kind === 'project';
+        delta.multiplyScalar((both ? 11 : 2.1) / Math.max(delta.lengthSq(), .08) / Math.max(delta.length(), .3));
+        nodes[i].velocity.add(delta);
+        nodes[j].velocity.sub(delta);
+      }
+    }
+    edges.forEach(([a, b]) => {
+      delta.subVectors(b.home, a.home);
+      delta.multiplyScalar(2.2 * (1 - 1.25 / Math.max(delta.length(), .01)));
+      a.velocity.add(delta);
+      b.velocity.sub(delta);
+    });
+    nodes.forEach((node) => node.home.addScaledVector(node.velocity.clampLength(0, 6), heat));
   }
+  const centre = nodes.reduce((sum, node) => sum.add(node.home), new THREE.Vector3()).divideScalar(nodes.length);
+  const bounds = new THREE.Vector3();
+  nodes.forEach((node) => {
+    node.home.sub(centre);
+    node.velocity.set(0, 0, 0);
+    node.position = node.home.clone().multiplyScalar(reduceMotion.matches ? 1 : .55);
+    bounds.max(delta.set(Math.abs(node.home.x), Math.abs(node.home.y), Math.abs(node.home.z)));
+  });
 
-  if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+  let selected = null;
+  let held = null;
+  let packetTime = Infinity;
+  const colors = {};
+  const turn = createTurn(-.25, .12, { home: false, limit: 1 });
+  const matrix = new THREE.Matrix4();
+  const quaternion = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const scale = new THREE.Vector3();
+  const middle = new THREE.Vector3();
+  const force = new THREE.Vector3();
+  const plane = new THREE.Plane();
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-5, 5, 1.4, -1.4, .1, 30);
-    camera.position.set(0, 0, 8);
-    camera.lookAt(0, 0, 0);
-    const rig = new THREE.Group();
-    scene.add(rig);
-    const ambientLight = new THREE.AmbientLight(0xaab8cb, 1.3);
-    scene.add(ambientLight);
-    const keyLight = new THREE.DirectionalLight(0xf4f7ff, 2.1);
-    keyLight.position.set(-2, 3, 5);
-    scene.add(keyLight);
-    const limeLight = new THREE.PointLight(0xc8ff36, 2, 5, 2);
-    limeLight.position.set(0, .2, 2);
-    scene.add(limeLight);
+  const material = () => new THREE.MeshStandardMaterial({ roughness: .62, metalness: 0 });
+  const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 32, 20), material(), nodes.length);
+  const rods = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8, 1, true), material(), edges.length);
+  const packets = new THREE.InstancedMesh(new THREE.SphereGeometry(.075, 12, 8), new THREE.MeshBasicMaterial(), 6);
+  balls.frustumCulled = rods.frustumCulled = packets.frustumCulled = false;
 
-    const themePalette = new Map([[0x152131,0xf2f1e9],[0x080e17,0xd0d5cc],[0x0a111a,0xfffefa],[0xcbd8e8,0x3c4654],[0x64748a,0x5b6673],[0x638cff,0x2855d9],[0xa98cff,0x6840a8],[0x73e5e0,0x007c79],[0xc8ff36,0x426f00],[0x1a2939,0xe2e6e8],[0x899bb3,0x657384],[0x8191a7,0x5c6978],[0x9ccf38,0x547d16],[0x91bb16,0x405f0e]]);
-    const themeMaterials = [];
-    const themeMaterial = (material, lightColor = themePalette.get(material.color.getHex())) => {
-      material.userData.themeColors = { dark: material.color.getHex(), light: lightColor ?? material.color.getHex() };
-      if (material.emissive) material.userData.themeEmissive = material.emissive.getHex();
-      themeMaterials.push(material);
-      return material;
-    };
-    const basic = (color, opacity = 1) => themeMaterial(new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, toneMapped: false }));
-    const panelMaterial = themeMaterial(new THREE.MeshStandardMaterial({ color: 0x152131, metalness: .4, roughness: .4, emissive: 0x080e17, emissiveIntensity: .34 }));
-    const screenMaterial = basic(0x0a111a);
-    const pale = basic(0xcbd8e8);
-    const dim = basic(0x64748a);
-    const blue = basic(0x638cff);
-    const violet = basic(0xa98cff);
-    const aqua = basic(0x73e5e0);
-    const lime = basic(0xc8ff36);
-    const addBox = (parent, w, h, d, x, y, z, material) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-      mesh.position.set(x, y, z);
-      parent.add(mesh);
-      return mesh;
-    };
+  const isLit = (node) => !selected || node === selected || selected.near.includes(node);
+  const paint = () => {
+    nodes.forEach((node, i) => {
+      node.color ??= new THREE.Color();
+      node.color.copy(node === selected ? colors.signal : node.kind === 'project' ? colors.node : colors.soft);
+      if (!isLit(node)) node.color.lerp(colors.field, .72);
+      balls.setColorAt(i, node.color);
+    });
+    edges.forEach(([a, b], i) => {
+      const lit = selected && (a === selected || b === selected);
+      const color = new THREE.Color().copy(lit ? colors.signal : colors.soft).lerp(colors.field, lit ? 0 : selected ? .78 : .3);
+      rods.setColorAt(i, color);
+    });
+    balls.instanceColor.needsUpdate = rods.instanceColor.needsUpdate = true;
+    packets.material.color.copy(colors.signal);
+  };
 
-    // Each station is a dimensional cue for a real step in the experience below.
-    const stationX = [-3.3, -1.1, 1.1, 3.3];
-    const stationY = [-.14, .18, -.04, .28];
-    const stationColors = [lime, aqua, violet, blue];
-    stationX.forEach((x, index) => {
-      const station = new THREE.Group();
-      station.position.set(x, stationY[index], 0);
-      rig.add(station);
-      addBox(station, 1.55, .92, .15, 0, 0, 0, panelMaterial);
-      addBox(station, 1.43, .82, .02, 0, 0, .085, screenMaterial);
-      addBox(station, .92, .026, .012, 0, .31, .104, stationColors[index]);
-
-      if (index === 0) {
-        // Current frontend role: responsive pages assembled from clear blocks.
-        addBox(station,.17,.38,.018,-.34,-.01,.12,blue);
-        addBox(station,.49,.07,.018,.11,.13,.12,basic(0x1a2939));
-        addBox(station,.45,.23,.018,.1,-.08,.12,basic(0x1a2939));
-        addBox(station,.2,.12,.018,-.2,-.24,.12,lime);
-        addBox(station,.21,.12,.018,.14,-.24,.12,aqua);
-      } else if (index === 1) {
-        // AI/ML internship: model output and measured signal.
-        const heights=[.14,.25,.19,.35,.28];
-        heights.forEach((height,bar)=>{
-          addBox(station,.075,height,.018,-.29+bar*.14,-.19+height/2,.12,bar%2?aqua:blue);
+  const simulate = (dt) => {
+    if (!dt) return 0;
+    let energy = 0;
+    const steps = 4;
+    const h = dt / steps;
+    for (let s = 0; s < steps; s += 1) {
+      nodes.forEach((node) => {
+        if (node === held) return;
+        force.subVectors(node.home, node.position).multiplyScalar(16);
+        node.near.forEach((other) => {
+          force.addScaledVector(other.position, 34).addScaledVector(other.home, -34)
+            .addScaledVector(node.position, -34).addScaledVector(node.home, 34);
         });
-        const trendPoints=[[-.34,-.03,.14],[-.19,.04,.14],[-.05,.01,.14],[.11,.15,.14],[.3,.1,.14]].map(p=>new THREE.Vector3(...p));
-        const trend=new THREE.CatmullRomCurve3(trendPoints);
-        station.add(new THREE.Mesh(new THREE.TubeGeometry(trend,32,.008,5,false),lime));
-      } else if (index === 2) {
-        // GenAI internship: linked knowledge and data.
-        const nodes = [[-.3,.04],[.28,.04],[-.2,-.17],[.2,-.17],[0,.16]];
-        const lineMaterial = basic(0x899bb3,.62);
-        [[0,1],[0,2],[1,3],[2,3],[0,4],[1,4],[4,3]].forEach(([a,b]) => {
-          const from=nodes[a],to=nodes[b];
-          const curve=new THREE.LineCurve3(new THREE.Vector3(from[0],from[1],.13),new THREE.Vector3(to[0],to[1],.13));
-          station.add(new THREE.Mesh(new THREE.TubeGeometry(curve,8,.007,4,false),lineMaterial));
+        node.velocity.addScaledVector(force, h).multiplyScalar(Math.exp(-5.5 * h));
+      });
+      nodes.forEach((node) => { if (node !== held) node.position.addScaledVector(node.velocity, h); });
+    }
+    if (reduceMotion.matches) {
+      // Same end state, no springing.
+      nodes.forEach((node) => { if (node !== held) { node.position.copy(node.home); node.velocity.set(0, 0, 0); } });
+      return 0;
+    }
+    nodes.forEach((node) => { energy = Math.max(energy, node.velocity.length(), node === held ? 0 : node.position.distanceTo(node.home)); });
+    return energy;
+  };
+
+  nodes.forEach((node) => {
+    const real = node.kind === 'project' || node.shared;
+    const label = document.createElement(real ? 'button' : 'span');
+    label.className = 'node-label';
+    label.dataset.kind = node.kind;
+    label.textContent = node.short || node.name;
+    if (real) {
+      label.type = 'button';
+      label.setAttribute('aria-pressed', 'false');
+      label.addEventListener('click', () => select(node === selected ? null : node));
+    } else label.setAttribute('aria-hidden', 'true');
+    labels.append(label);
+    node.label = label;
+  });
+  const measureLabels = () => nodes.forEach((node) => { node.size = [node.label.offsetWidth, node.label.offsetHeight]; });
+
+  const order = () => [...nodes].sort((a, b) => (b === selected) - (a === selected)
+    || Boolean(selected) * (isLit(b) - isLit(a))
+    || (b.kind === 'project') - (a.kind === 'project') || b.near.length - a.near.length);
+  let labelOrder = order();
+  const placeLabels = () => {
+    const pxPerUnit = stage.height / (2 * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) * stage.camera.position.z);
+    const spots = new Map(nodes.map((node) => [node, stage.toScreen(node.position, stage.rig)]));
+    // Nodes are obstacles too, so no label is printed across a dot; the small ones only if there is room.
+    const taken = nodes.map((node) => {
+      const { x, y } = spots.get(node);
+      const r = node.radius * pxPerUnit;
+      return { dot: true, minor: node.kind === 'tool' && !node.shared, x: x - r, y: y - r, w: r * 2, h: r * 2 };
+    });
+    const free = (box, skip) => box.y > 0 && box.y + box.h < stage.height && !taken.some((o) => !(skip && o[skip])
+      && box.x < o.x + o.w && box.x + box.w > o.x && box.y < o.y + o.h && box.y + box.h > o.y);
+    labelOrder.forEach((node) => {
+      const { x, y } = spots.get(node);
+      const r = node.radius * pxPerUnit;
+      const [w, h] = node.size;
+      const inset = (left) => clamp(left, 4, stage.width - w - 4);
+      const wanted = node.kind === 'project' || node.shared || (selected && isLit(node));
+      const boxes = wanted ? [[x - w / 2, y + r + 2], [x - w / 2, y - r - h - 2], [x + r + 2, y - h / 2], [x - r - w - 2, y - h / 2],
+        [x - r, y - r - h - 2], [x + r - w, y - r - h - 2], [x - r, y + r + 2], [x + r - w, y + r + 2]]
+        .map(([left, top]) => ({ x: inset(left), y: top, w, h })) : [];
+      const spot = boxes.find((box) => free(box)) ?? boxes.find((box) => free(box, 'minor'))
+        // A project, or a tool of the selected one, may cross a dot rather than go unnamed.
+        ?? (node.kind === 'project' || (selected && isLit(node)) ? boxes.find((box) => free(box, 'dot')) : undefined);
+      node.label.toggleAttribute('data-off', !spot);
+      if (!spot) return;
+      taken.push(spot);
+      node.label.style.transform = `translate(${spot.x.toFixed(1)}px,${spot.y.toFixed(1)}px)`;
+    });
+  };
+
+  const stage = createStage(canvas, {
+    fov: 30,
+    theme() {
+      Object.assign(colors, { field: token('--field'), node: token('--node'), soft: token('--node-soft'), signal: token('--signal') });
+      paint();
+    },
+    resize({ camera, width, height }) {
+      // Leave room for the caption below and the labels at the sides.
+      const usableW = Math.max(width - 130, width * .78);
+      const usableH = height - (width > 620 ? 190 : 70);
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const spreadX = Math.hypot(bounds.x, bounds.z * .5);
+      camera.position.z = Math.max((bounds.y + .4) * height / usableH / half, (spreadX + .4) * height / usableW / half);
+      camera.position.y = width > 620 ? -(height * .035) * (2 * half * camera.position.z) / height : 0;
+      measureLabels();
+    },
+    frame(dt) {
+      const energy = simulate(dt);
+      const turning = turn.update(dt, stage.rig);
+      stage.rig.updateMatrixWorld(true);
+      nodes.forEach((node, i) => {
+        const r = node.radius * (node === selected ? 1.15 : 1);
+        balls.setMatrixAt(i, matrix.compose(node.position, quaternion.identity(), scale.setScalar(r)));
+      });
+      edges.forEach(([a, b], i) => {
+        delta.subVectors(b.position, a.position);
+        const length = delta.length();
+        quaternion.setFromUnitVectors(up, delta.divideScalar(length || 1));
+        const lit = selected && (a === selected || b === selected);
+        rods.setMatrixAt(i, matrix.compose(middle.addVectors(a.position, b.position).multiplyScalar(.5), quaternion, scale.set(lit ? .03 : .018, length, lit ? .03 : .018)));
+      });
+      // On selection, each tool sends one bead into the project it builds.
+      packetTime += dt;
+      const t = packetTime / .9;
+      const flowing = selected && t < 1 && !reduceMotion.matches;
+      packets.visible = Boolean(flowing);
+      if (flowing) {
+        packets.count = Math.min(6, selected.near.length);
+        selected.near.slice(0, 6).forEach((other, i) => {
+          const [from, to] = selected.kind === 'project' ? [other, selected] : [selected, other];
+          packets.setMatrixAt(i, matrix.makeTranslation(middle.lerpVectors(from.position, to.position, t * t * (3 - 2 * t))));
         });
-        nodes.forEach((point,nodeIndex)=>{
-          const dot=new THREE.Mesh(new THREE.SphereGeometry(nodeIndex === 4 ? .065 : .045,10,10),nodeIndex === 4 ? violet : pale);
-          dot.position.set(point[0],point[1],.16);
-          station.add(dot);
-        });
+        packets.instanceMatrix.needsUpdate = true;
+      }
+      balls.instanceMatrix.needsUpdate = rods.instanceMatrix.needsUpdate = true;
+      placeLabels();
+      return energy > .004 || turning || flowing;
+    },
+  });
+  stage.rig.add(balls, rods, packets);
+
+  const select = (node) => {
+    selected = node;
+    packetTime = 0;
+    labelOrder = order();
+    nodes.forEach((item) => {
+      item.label.toggleAttribute('data-on', item === selected);
+      item.label.toggleAttribute('data-dim', !isLit(item));
+      if (item.label.type === 'button') item.label.setAttribute('aria-pressed', String(item === selected));
+    });
+    const names = selected?.near.map((item) => item.name) ?? [];
+    status.textContent = !selected ? intro : selected.kind === 'project'
+      ? `${selected.name} is built with ${listText(names)}.`
+      : `${selected.name} is used in ${listText(names)}.`;
+    link.hidden = selected?.kind !== 'project';
+    if (!link.hidden) { link.href = `#${selected.id}`; link.textContent = `See ${selected.short || selected.name}`; }
+    resetButton.hidden = !selected && !turned;
+    paint();
+    stage.wake();
+  };
+
+  let turned = false;
+  const pick = ({ x, y, touch }) => {
+    let best = null;
+    let bestGap = touch ? 20 : 9;
+    nodes.forEach((node) => {
+      const at = stage.toScreen(node.position, stage.rig);
+      const r = node.radius * stage.height / (2 * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) * stage.camera.position.z);
+      const gap = Math.hypot(at.x - x, at.y - y) - r;
+      if (gap < bestGap) { best = node; bestGap = gap; }
+    });
+    return best;
+  };
+  const hit = new THREE.Vector3();
+  const facing = new THREE.Vector3();
+  bindPointer(canvas, {
+    down(at) {
+      held = pick(at);
+      if (held) {
+        stage.rig.localToWorld(hit.copy(held.position));
+        plane.setFromNormalAndCoplanarPoint(stage.camera.getWorldDirection(facing), hit);
+      } else { turn.held = true; turn.vy = 0; turn.returning = false; }
+      wrap.classList.add('is-dragging');
+    },
+    drag(at, dx, dy) {
+      if (held) {
+        if (stage.rayAt(at.x, at.y).ray.intersectPlane(plane, hit)) {
+          held.position.copy(stage.rig.worldToLocal(hit));
+          held.velocity.set(0, 0, 0);
+        }
       } else {
-        // Backend workshop: a compact code editor.
-        addBox(station,.045,.3,.012,-.43,-.025,.108,blue);
-        [-.14,-.045,.05,.145].forEach((y,row)=>{
-          addBox(station,[.42,.32,.5,.38][row],.018,.01,-.05+(row%2)*.05,y,.11,row===0?violet:pale);
-        });
-        addBox(station,.2,.02,.01,.2,-.25,.11,dim);
+        turn.drag(dx, dy);
+        turned = true;
+        resetButton.hidden = false;
       }
-    });    // A rising rail and marker follow the newest-to-oldest order of the experience list.
-    const points=[
-      new THREE.Vector3(-4.25,-.58,.25),new THREE.Vector3(-3.3,-.55,.32),
-      new THREE.Vector3(-2.2,-.35,.36),new THREE.Vector3(-1.1,-.2,.4),
-      new THREE.Vector3(0,.02,.44),new THREE.Vector3(1.35,.13,.4),
-      new THREE.Vector3(2.2,.3,.36),new THREE.Vector3(3.3,.43,.32),
-      new THREE.Vector3(4.25,.48,.25),
-    ];
-    const careerPath=new THREE.CatmullRomCurve3(points);
-    rig.add(new THREE.Mesh(new THREE.TubeGeometry(careerPath,140,.012,6,false),basic(0x8191a7,.42)));
-    rig.add(new THREE.Mesh(new THREE.TubeGeometry(careerPath,140,.0035,5,false),basic(0xc8ff36,.72)));
-    const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),themeMaterial(new THREE.MeshStandardMaterial({color:0xc8ff36,emissive:0x91bb16,emissiveIntensity:1.1,metalness:.32,roughness:.2}),0x426f00));
-    rig.add(marker);
-    const markerHalo=new THREE.Mesh(new THREE.TorusGeometry(.19,.006,5,32),basic(0xc8ff36,.62));
-    rig.add(markerHalo);
-    const trail=Array.from({length:5},(_,index)=>{
-      const bead=new THREE.Mesh(new THREE.SphereGeometry(.025-index*.003,8,8),basic(0x9ccf38,.66-index*.1));
-      rig.add(bead);
-      return bead;
+      stage.wake();
+    },
+    up() { held = null; turn.held = false; wrap.classList.remove('is-dragging'); stage.wake(); },
+    tap(at) { const node = pick(at); select(node === selected ? null : node); },
+    hover(at) { wrap.classList.toggle('is-hover', Boolean(pick(at))); },
+    leave() { wrap.classList.remove('is-hover'); },
+  });
+  resetButton.addEventListener('click', () => {
+    turned = false;
+    turn.reset();
+    select(null);
+    labels.querySelector('button')?.focus({ preventScroll: true });
+  });
+  document.fonts?.ready.then(() => { measureLabels(); stage.wake(); });
+  stage.start();
+};
+
+/* 2. The block field. Each shape is a small bitmap: # block, o signal, - alternate. */
+const SPRITES = {
+  'counting-stars': [
+    '...........##...........', '...........##...........', '..........####..........', '..........####..........',
+    '.....################...', '......##############....', '.......############.....', '........##########......',
+    '.......############.....', '.......#####.#####......', '......####.....####.....', '......##.........##.....',
+    '........................', '..oo.......oo.......oo..', '.oooo.....oooo.....oooo.', '..oo.......oo.......oo..'],
+  'ascii-habitat': [
+    '....##..........##......', '....###........###......', '....####......####......', '....##############......',
+    '...################.....', '...###oo######oo###.....', '...###oo######oo###.....', '-..################..-..',
+    '.--#######--#######--...', '...######----######.....', '.--################--...', '-...##############...-..',
+    '......##########.....##.', '.....############.....##', '....##############...##.', '....##################..'],
+  'movie-recommender': [
+    '########################', '#.##.##.##.##.##.##.##.#', '########################', '#......##......##......#',
+    '#......##.oooo.##......#', '#..--..##.oooo.##..--..#', '#.----.##.oooo.##.----.#', '#.----.##.oooo.##.----.#',
+    '#..--..##.oooo.##..--..#', '#......##.oooo.##......#', '#......##......##......#', '########################',
+    '#.##.##.##.##.##.##.##.#', '########################'],
+  'student-bot': [
+    '...##################...', '..####################..', '.########oooooo########.', '.#######oo####oo#######.',
+    '.#############oo#######.', '.############oo########.', '.##########oo##########.', '.##########oo##########.',
+    '.######################.', '.##########oo##########.', '..#########oo#########..', '...##################...',
+    '.....####...............', '.....###................', '.....#..................'],
+};
+const spriteCells = (rows) => {
+  const cells = [];
+  rows.forEach((row, y) => [...row].forEach((mark, x) => {
+    if (mark === '.') return;
+    const kind = mark === 'o' ? 2 : mark === '-' ? 1 : 0;
+    [-.5, .5].forEach((z) => cells.push([x - (row.length - 1) / 2, (rows.length - 1) / 2 - y, z + (kind ? .7 : 0), kind]));
+  }));
+  return cells;
+};
+const shapes = {
+  // A chart standing up out of a flat sheet of cells: spreadsheet in, picture out.
+  salescope: () => {
+    const cells = [];
+    const heights = [3, 5, 4, 7, 6, 9, 8, 12];
+    for (let x = 0; x < 16; x += 1) for (let z = 0; z < 8; z += 1) cells.push([(x - 7.5) * 1.15, -7, (z - 3.5) * 1.15, 1]);
+    heights.forEach((height, i) => {
+      for (let y = 0; y < height; y += 1) for (let a = 0; a < 4; a += 1) {
+        cells.push([(i * 2 + (a % 2) - 7.5) * 1.15, y - 5.8, (Math.floor(a / 2) - .5) * 1.15, i === heights.length - 1 ? 2 : 0]);
+      }
     });
-
-    const applyJourneyTheme = () => {
-      const light = document.documentElement.dataset.theme === 'light';
-      themeMaterials.forEach((material) => {
-        const colors = material.userData.themeColors;
-        material.color.setHex(light ? colors.light : colors.dark);
-        if (material.userData.themeEmissive !== undefined) material.emissive.setHex(light ? 0x000000 : material.userData.themeEmissive);
-      });
-      ambientLight.color.setHex(light ? 0x687582 : 0xaab8cb);
-      ambientLight.intensity = light ? 1.45 : 1.3;
-      keyLight.color.setHex(light ? 0xffffff : 0xf4f7ff);
-      keyLight.intensity = light ? 1.2 : 2.1;
-      limeLight.color.setHex(light ? 0x426f00 : 0xc8ff36);
-      limeLight.intensity = light ? .8 : 2;
-      renderer.toneMappingExposure = light ? .94 : 1.08;
-      renderer.render(scene, camera);
-    };
-    const journeyThemeObserver = new MutationObserver(applyJourneyTheme);
-    journeyThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-    let viewportWidth=1;
-    let viewportHeight=1;
-    let progress=.5;
-    let targetProgress=.5;
-    let visible=false;
-    let disposed=false;
-    let lastTime=0;
-    let reduce=reduceMotion.matches;
-    const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-    const updateScrollProgress=()=>{
-      if(careerEntries.length){
-        const focusY=innerHeight*.46;
-        const centers=careerEntries.map(entry=>{const rect=entry.getBoundingClientRect();return rect.top+rect.height*.5;});
-        const first=centers[0],last=centers[centers.length-1];
-        targetProgress=clamp((first-focusY)/(first-last||1),0,1);
-        let nearest=0;
-        centers.forEach((center,index)=>{if(Math.abs(center-focusY)<Math.abs(centers[nearest]-focusY))nearest=index;});
-        journeyStages.forEach((stage,index)=>stage.dataset.active=String(index===nearest));
-      }else{
-        const rect=careerSection.getBoundingClientRect();
-        targetProgress=clamp((innerHeight*.75-rect.top)/(rect.height+innerHeight*.5),0,1);
+    return cells;
+  },
+  // A question node wired through a hub to the records around it.
+  'graph-rag': () => {
+    const cells = [];
+    const ball = (cx, cy, cz, r, kind) => {
+      for (let x = -r; x <= r; x += 1) for (let y = -r; y <= r; y += 1) for (let z = -r; z <= r; z += 1) {
+        const d = Math.hypot(x, y, z);
+        if (d <= r + .3 && d > r - 1.1) cells.push([cx + x, cy + y, cz + z, kind]);
       }
     };
-    const placeMarker=(p)=>{
-      const at=clamp(p,.001,.999);
-      marker.position.copy(careerPath.getPointAt(at));
-      const tangent=careerPath.getTangentAt(at);
-      marker.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tangent);
-      markerHalo.position.copy(marker.position);
-      markerHalo.rotation.set(tangent.y*.65,-tangent.x*.65,at*Math.PI*1.2);
-      trail.forEach((bead,index)=>bead.position.copy(careerPath.getPointAt(clamp(at-(index+1)*.022,.001,.999))));
-
-    };
-    const resize=()=>{
-      const rect=journeyFrame.getBoundingClientRect();
-      viewportWidth=Math.max(1,rect.width);
-      viewportHeight=Math.max(1,rect.height);
-      const small=viewportWidth<600;
-      const worldWidth=8.6;
-      const aspect=viewportWidth/viewportHeight;
-      camera.left=-worldWidth/2;
-      camera.right=worldWidth/2;
-      camera.top=worldWidth/aspect/2;
-      camera.bottom=-camera.top;
-      camera.updateProjectionMatrix();
-      rig.scale.setScalar(1);
-      renderer.setSize(viewportWidth,viewportHeight,false);
-      placeMarker(reduce ? .5 : progress);
-      renderer.render(scene,camera);
-    };
-    const frameLoop=(time=0)=>{
-      if(disposed||!visible||document.hidden||reduce){renderer.setAnimationLoop(null);return;}
-      const dt=Math.min((time-lastTime)/1000||0,.05);
-      lastTime=time;
-      updateScrollProgress();
-      progress+=(targetProgress-progress)*(1-Math.exp(-8*dt));
-      if(Math.abs(targetProgress-progress)<.001)progress=targetProgress;
-      placeMarker(progress);
-      marker.rotation.y+=dt*1.4;
-      renderer.render(scene,camera);
-      if(Math.abs(targetProgress-progress)<.001)renderer.setAnimationLoop(null);
-    };
-    const startTimeline=()=>{
-      if(disposed||reduce||!visible||document.hidden)return;
-      updateScrollProgress();
-      if(Math.abs(targetProgress-progress)>.001){lastTime=0;renderer.setAnimationLoop(frameLoop);}
-    };
-    const visibilityObserver=new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
-      if(visible)startTimeline();
-      else renderer.setAnimationLoop(null);
-    },{threshold:0});
-    visibilityObserver.observe(careerSection);
-    const handleMotionPreference=()=>{
-      reduce=reduceMotion.matches;
-      renderer.setAnimationLoop(null);
-      if(reduce){progress=.5;targetProgress=.5;placeMarker(.5);renderer.render(scene,camera);}
-      else startTimeline();
-    };
-    reduceMotion.addEventListener?.('change',handleMotionPreference);
-    document.addEventListener('visibilitychange',()=>{
-      if(!document.hidden)startTimeline();
-      else renderer.setAnimationLoop(null);
+    ball(0, 0, 0, 3, 2);
+    [[-9, 0, 0], [9, 0, 0], [-4.5, 6, -3], [4.5, 6, 3], [-4.5, -6, 3], [4.5, -6, -3]].forEach(([x, y, z], i) => {
+      ball(x, y, z, 1.5, 0);
+      const length = Math.hypot(x, y, z);
+      for (let s = 4; s < length - 2; s += 1) cells.push([x * s / length, y * s / length, z * s / length, i < 2 ? 2 : 1]);
     });
-    resize();
-    applyJourneyTheme();
-    if(journeyFallback)journeyFallback.hidden=true;
-    if(reduce){progress=.5;placeMarker(.5);renderer.render(scene,camera);}
-    addEventListener('resize',resize,{passive:true});
-    const handleScroll=()=>{if(!reduce){updateScrollProgress();startTimeline();}};
-    addEventListener('scroll',handleScroll,{passive:true});
-    document.addEventListener('scroll',handleScroll,{passive:true,capture:true});
-    addEventListener('pagehide',()=>{
-      disposed=true;
-      renderer.setAnimationLoop(null);
-      visibilityObserver.disconnect();
-      journeyThemeObserver.disconnect();
-      removeEventListener('resize',resize);
-      removeEventListener('scroll',handleScroll);
-      document.removeEventListener('scroll',handleScroll,true);
-      scene.traverse(object=>{
-        object.geometry?.dispose();
-        const materials=Array.isArray(object.material)?object.material:[object.material];
-        materials.filter(Boolean).forEach(material=>material.dispose());
-      });
-      renderer.dispose();
-      renderer.forceContextLoss();
-    },{once:true});
+    return cells;
+  },
+};
+Object.entries(SPRITES).forEach(([name, rows]) => { shapes[name] = () => spriteCells(rows); });
+
+/* The item being read. On small screens the scene is pinned above the text, so an item takes over
+   only when its title has nearly reached the scene and the one before it has nearly gone. */
+const smallScreen = matchMedia('(max-width: 900px)');
+const itemInView = (items, scene) => {
+  if (smallScreen.matches) {
+    const edge = clamp(scene.getBoundingClientRect().bottom, 0, innerHeight);
+    const line = edge + (innerHeight - edge) * .2;
+    return items.findLast((item) => item.querySelector('h3').getBoundingClientRect().top <= line) ?? items[0];
   }
+  const line = innerHeight * .5;
+  const gap = (item) => { const box = item.getBoundingClientRect(); return Math.max(box.top - line, line - box.bottom, 0); };
+  return items.reduce((best, item) => (!best || gap(item) < gap(best) ? item : best), null);
+};
+
+const startBlocks = () => {
+  const canvas = document.getElementById('work-canvas');
+  const built = Object.fromEntries(Object.entries(shapes).map(([name, make]) => [name, make()]));
+  const count = Math.max(...Object.values(built).map((cells) => cells.length));
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, .9, .9), new THREE.MeshStandardMaterial({ roughness: .7 }), count);
+  mesh.frustumCulled = false;
+  const blocks = Array.from({ length: count }, () => ({
+    position: new THREE.Vector3(), target: new THREE.Vector3(), push: new THREE.Vector3(),
+    color: new THREE.Color(), size: 0, targetSize: 0, kind: 0, delay: 0,
+  }));
+  const colors = [];
+  const turn = createTurn(-.42, .2, { limit: .8 });
+  const poke = new THREE.Vector3();
+  const pokePlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const inverse = new THREE.Matrix4();
+  const matrix = new THREE.Matrix4();
+  const quaternion = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+  const drawn = new THREE.Vector3();
+  let poking = false;
+  let clock = 0;
+  let current = '';
+
+  const show = (name) => {
+    if (name === current || !built[name]) return;
+    const cells = built[name];
+    const first = !current;
+    current = name;
+    canvas.dataset.shape = name;
+    clock = 0;
+    blocks.forEach((block, i) => {
+      // Spread the spare blocks evenly so every part of the old shape contributes to the new one.
+      const cell = cells[Math.floor(i * cells.length / count)];
+      const spare = i > 0 && Math.floor(i * cells.length / count) === Math.floor((i - 1) * cells.length / count);
+      block.target.set(cell[0], cell[1], cell[2]);
+      block.targetSize = spare ? 0 : 1;
+      block.kind = cell[3];
+      block.delay = (i % 97) / 97 * .28;
+      if (first) { block.position.copy(block.target); block.size = block.targetSize; block.color.copy(colors[block.kind]); }
+    });
+    stage.wake();
+  };
+
+  const stage = createStage(canvas, {
+    fov: 28,
+    theme() {
+      colors.splice(0, 3, token('--block'), token('--block-alt'), token('--signal'));
+      blocks.forEach((block) => block.color.copy(colors[block.kind]));
+    },
+    resize({ camera, width, height }) {
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.position.z = Math.max(10.5 / half, 14 / (half * width / height));
+    },
+    frame(dt) {
+      clock += dt;
+      const turning = turn.update(dt, stage.rig);
+      stage.rig.updateMatrixWorld(true);
+      let moving = clock < .3;
+      const still = reduceMotion.matches;
+      blocks.forEach((block, i) => {
+        const speed = still ? 1000 : clock > block.delay ? 6.5 : 0;
+        block.position.lerp(block.target, 1 - Math.exp(-speed * dt));
+        block.size = damp(block.size, block.targetSize, speed, dt);
+        block.color.lerp(colors[block.kind], 1 - Math.exp(-speed * dt));
+        // Blocks near the pointer step back out of its way.
+        drawn.set(0, 0, 0);
+        if (poking && !still) {
+          const dx = block.position.x - poke.x;
+          const dy = block.position.y - poke.y;
+          const near = Math.max(0, 1 - Math.hypot(dx, dy) / 4.2);
+          drawn.set(dx * near * .55, dy * near * .55, -near * near * 4.5);
+        }
+        block.push.lerp(drawn, 1 - Math.exp(-10 * dt));
+        if (block.position.distanceToSquared(block.target) > .0004 || block.push.distanceToSquared(drawn) > .0004
+          || Math.abs(block.size - block.targetSize) > .01) moving = true;
+        mesh.setMatrixAt(i, matrix.compose(drawn.addVectors(block.position, block.push), quaternion, scale.setScalar(Math.max(block.size, .0001))));
+        mesh.setColorAt(i, block.color);
+      });
+      mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+      return moving || turning;
+    },
+  });
+  stage.rig.add(mesh);
+
+  const pokeAt = (at) => {
+    const ray = stage.rayAt(at.x, at.y).ray.applyMatrix4(inverse.copy(stage.rig.matrixWorld).invert());
+    poking = Boolean(ray.intersectPlane(pokePlane, poke));
+    stage.wake();
+  };
+  const release = () => { poking = false; stage.wake(); };
+  bindPointer(canvas, {
+    down(at) { turn.held = true; if (at.touch) pokeAt(at); },
+    drag(at, dx, dy) { poking = false; turn.drag(dx, dy); stage.wake(); },
+    up() { turn.held = false; release(); },
+    hover(at) { if (!at.touch) pokeAt(at); },
+    leave: release,
+  });
+
+  /* The shape follows whichever project is being read. */
+  let queued = false;
+  const follow = () => {
+    queued = false;
+    const best = itemInView([...projectCards].filter((card) => !card.hidden), canvas);
+    if (best) show(best.dataset.shape);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue, { passive: true });
+  document.addEventListener('projects:change', queue);
+  projectCards.forEach((card) => card.addEventListener('focusin', () => show(card.dataset.shape)));
+  stage.start();
+  follow();
+};
+
+/* 3. The career tower */
+const startTower = () => {
+  const wrap = document.getElementById('tower');
+  const canvas = document.getElementById('tower-canvas');
+  const labels = document.getElementById('tower-labels');
+  const FIRST = 2022;
+  const YEARS = 5;
+  const UNIT = 2.2;
+  const TOTAL = YEARS * UNIT;
+  const monthAt = (value, end) => { const [y, m] = value.split('-').map(Number); return (y - FIRST) * 12 + m - (end ? 0 : 1); };
+  const today = new Date();
+  const nowMonth = Math.min((today.getFullYear() - FIRST) * 12 + today.getMonth() + 1, YEARS * 12);
+  const heightOf = (months) => (months / 12) * UNIT - TOTAL / 2;
+
+  const colors = {};
+  const turn = createTurn(.6, .3, { limit: .5 });
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const material = () => new THREE.MeshStandardMaterial({ roughness: .7 });
+  const parts = [...document.querySelectorAll('.role')].map((element, i) => {
+    const degree = 'degree' in element.dataset;
+    const from = degree ? 0 : monthAt(element.dataset.from);
+    const to = degree ? YEARS * 12 : element.dataset.to === 'now' ? Math.max(nowMonth, from + 1) : monthAt(element.dataset.to, true);
+    const mesh = new THREE.Mesh(box, material());
+    const y = (heightOf(from) + heightOf(to)) / 2;
+    mesh.scale.set(degree ? 1.5 : 1.9, heightOf(to) - heightOf(from) - (degree ? 0 : .05), degree ? 1.5 : 1.9);
+    // Roles sit on alternate sides of the degree they ran alongside.
+    const rest = degree ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(i % 2 ? 1.05 : -1.05, y, .45);
+    mesh.position.copy(rest);
+    return { element, mesh, rest, degree, lift: 0 };
+  });
+  const floors = new THREE.InstancedMesh(box, material(), YEARS + 1);
+  const years = Array.from({ length: YEARS + 1 }, (_, i) => {
+    floors.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(0, i * UNIT - TOTAL / 2, 0), new THREE.Quaternion(), new THREE.Vector3(1.62, .035, 1.62)));
+    if (i === YEARS) return null;
+    const label = document.createElement('span');
+    label.className = 'year';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = FIRST + i;
+    labels.append(label);
+    return { label, at: new THREE.Vector3(0, (i + .5) * UNIT - TOTAL / 2, 0) };
+  }).filter(Boolean);
+  let active = null;
+  let hovered = null;
+
+  const stage = createStage(canvas, {
+    fov: 26,
+    theme() {
+      Object.assign(colors, { role: token('--block'), degree: token('--block-alt'), signal: token('--signal'), floor: token('--paper') });
+      parts.forEach((part) => part.mesh.material.color.copy(part === active ? colors.signal : part.degree ? colors.degree : colors.role));
+      floors.material.color.copy(colors.floor);
+    },
+    resize({ camera, width, height }) {
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.position.z = Math.max(6.9 / half, 4.2 / (half * width / height));
+    },
+    frame(dt) {
+      const turning = turn.update(dt, stage.rig);
+      let moving = false;
+      parts.forEach((part) => {
+        const goal = part === active ? 1 : part === hovered ? .4 : 0;
+        part.lift = damp(part.lift, goal, reduceMotion.matches ? 1000 : 7, dt);
+        if (Math.abs(part.lift - goal) > .003) moving = true;
+        if (!part.degree) part.mesh.position.set(part.rest.x * (1 + part.lift * .45), part.rest.y, part.rest.z + part.lift * .5);
+        part.mesh.material.color.copy(part.degree ? colors.degree : colors.role).lerp(colors.signal, clamp(part.lift, 0, 1));
+      });
+      stage.rig.updateMatrixWorld(true);
+      const pxPerUnit = stage.height / (2 * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) * stage.camera.position.z);
+      years.forEach(({ label, at }) => {
+        const spot = stage.toScreen(at, stage.rig);
+        label.style.transform = `translate(${(stage.width / 2 - Math.max(3.5 * pxPerUnit, 2.7 * pxPerUnit + 40)).toFixed(1)}px,${(spot.y - 8).toFixed(1)}px)`;
+      });
+      return moving || turning;
+    },
+  });
+  stage.rig.add(floors, ...parts.map((part) => part.mesh));
+
+  const activate = (part) => {
+    if (part === active) return;
+    active = part;
+    parts.forEach((item) => item.element.toggleAttribute('data-active', item === part));
+    stage.wake();
+  };
+  const pick = (at) => {
+    const [first] = stage.rayAt(at.x, at.y).intersectObjects(parts.map((part) => part.mesh), false);
+    return parts.find((part) => part.mesh === first?.object) ?? null;
+  };
+  let lockedUntil = 0;
+  bindPointer(canvas, {
+    down() { turn.held = true; },
+    drag(at, dx, dy) { turn.drag(dx, dy); stage.wake(); },
+    up() { turn.held = false; stage.wake(); },
+    tap(at) {
+      const part = pick(at);
+      if (!part) return;
+      lockedUntil = performance.now() + 900;
+      activate(part);
+      part.element.scrollIntoView({ block: smallScreen.matches ? 'start' : 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    },
+    hover(at) {
+      hovered = pick(at);
+      wrap.classList.toggle('is-hover', Boolean(hovered));
+      stage.wake();
+    },
+    leave() { hovered = null; wrap.classList.remove('is-hover'); stage.wake(); },
+  });
+  let queued = false;
+  const follow = () => {
+    queued = false;
+    if (performance.now() < lockedUntil) return;
+    const element = itemInView(parts.map((part) => part.element), canvas);
+    activate(parts.find((part) => part.element === element));
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue, { passive: true });
+  stage.start();
+  follow();
+};
+
+/* Scenes below the fold are built only when the reader gets close to them. */
+const whenNear = (element, start) => new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  start();
+}, { rootMargin: '600px 0px' }).observe(element);
+
+const supported = (() => {
+  try {
+    const context = document.createElement('canvas').getContext('webgl2');
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(context);
+  } catch { return false; }
+})();
+if (supported) {
+  startGraph();
+  whenNear(document.getElementById('work-stage'), startBlocks);
+  whenNear(document.getElementById('tower'), startTower);
+} else {
+  // Everything the scenes show is also written out in the page.
+  root.classList.add('no-webgl');
+  document.getElementById('graph').hidden = true;
 }
