@@ -698,24 +698,23 @@ const startWorld = () => {
   scene.add(blinds);
 
   /* The chapters, in reading order. Each one says what to build, in which box, and from where to look. */
-  const cards = projectCards.map((element, i) => ({
-    name: element.dataset.shape, shape: element.dataset.shape, slot: $('work-stage'), element, card: true,
-    yaw: i % 2 ? .5 : -.5, pitch: .2, sweep: i % 2 ? -.8 : .8, pad: 1.24, shadow: .3,
-  }));
   const chapters = [
-    { name: 'hero', shape: 'computer', slot: $('hero-stage'), yaw: -.5, pitch: .24, sweep: .42, push: .3, pad: 1.1, shadow: .2, blinds: 1, blindsX: 15 },
+    { name: 'scatter', shape: 'scatter', slot: $('graph'), yaw: -.6, pitch: 0, sweep: 0, pad: .86, shadow: 0, fit: [13.5, 21] },
     { name: 'map', shape: 'ring', slot: $('graph'), yaw: 0, pitch: 0, sweep: .25, pad: .86, shadow: 0, fit: [13.5, 21] },
-    ...cards,
     ...roles.map((role, i) => ({
       name: `role-${i}`, shape: `tower-${i}`, slot: $('tower'), element: role.element, role,
       yaw: role.degree ? .65 : role.side * -.35 + .2, pitch: role.degree ? .16 : .3, sweep: .2, pad: 1.16, shadow: .15,
       ...(role.degree ? {} : { aim: role.middle, fit: [8.5, 10] }),
     })),
-    { name: 'skills', shape: 'keyboard', slot: $('skills-stage'), yaw: -.42, pitch: .82, sweep: .34, pad: 1.12, shadow: .45, centred: true, arrive: .7 },
-    { name: 'about', shape: 'pin', slot: $('about-stage'), yaw: -.5, pitch: .16, sweep: .8, pad: 1.34, shadow: .3, centred: true, arrive: .74 },
-    { name: 'contact', shape: 'goodbye', slot: $('contact-stage'), yaw: .4, pitch: .2, sweep: -.35, pad: 1.16, shadow: .2, centred: true, blinds: 1, blindsX: -13 },
   ];
+  // As in the first version, the tower's blocks set off from the last project's shape in the work stage.
+  // That shape itself stays unseen, since the stage now holds the project window; it shows only once it is in flight.
+  const firstRole = chapters.find((chapter) => chapter.role);
+  const lastCard = projectCards.at(-1);
+  if (firstRole && lastCard) chapters.splice(chapters.indexOf(firstRole), 0, { name: 'seed', shape: lastCard.dataset.shape, slot: $('work-stage'), unseen: true, yaw: projectCards.length % 2 ? -.5 : .5, pitch: .2, sweep: 0, pad: 1.24, shadow: .3 });
   roles.forEach((_, i) => { shapes[`tower-${i}`] = () => towerCells(i); });
+  // Before the map is reached its blocks hang far apart, so they fly in around the graph as it scrolls into view.
+  shapes.scatter = () => shapes.ring().map(([x, y, z, kind], i) => [x * (2.2 + random(i + 61) * 1.6), y + (random(i + 67) - .5) * 30, z * 2.4 + 6, kind, .5, .5, .5, true]);
 
   /* Bake every shape into one pose per block. */
   const cellsOf = Object.fromEntries(chapters.map(({ shape }) => [shape, shapes[shape]()]));
@@ -788,8 +787,8 @@ const startWorld = () => {
     const cell = cellsOf[shape][poses[shape].cell[i]];
     return cell && cell[4] === undefined && cell[2] >= 0 && cell[2] < .5 && cell[1] > 5 ? [cell[0] + 9, 17 - cell[1]] : null;
   });
-  const helloPixels = pixelOf('computer');
-  const smilePixels = pixelOf('goodbye');
+  const helloPixels = [];
+  const smilePixels = [];
   let cursorOff = false;
   let blinks = 0;
 
@@ -814,6 +813,7 @@ const startWorld = () => {
       let at = 0;
       let span = .8;
       if (chapter.name === 'map') at = topOf(slot.parentElement) - vh * .12;
+      else if (chapter.name === 'seed') { at = topOf($('work')) + vh * .5; span = .02; }
       else if (element && small) {
         // The stage is pinned above the text: change once the next title is close under it.
         at = topOf(element) - slot.offsetHeight - (vh - slot.offsetHeight) * .3;
@@ -890,7 +890,7 @@ const startWorld = () => {
   const away = new THREE.Vector3();
 
   let smoothY = scrollY;
-  let intro = reduceMotion.matches ? 1 : 0;
+  let intro = 1;
   let here = null;
   let drawn = true;
 
@@ -916,7 +916,8 @@ const startWorld = () => {
     // There the scene is also kept inside its stage, and the crowded little map goes without the ring.
     const small = smallScreen.matches;
     const bare = small && (t < .5 ? from : to).name === 'map';
-    world.style.opacity = bare ? '0' : hop ? String(unit(Math.abs(t - .5) * 5 - .6)) : '1';
+    const shown = from.unseen ? unit(t * 5) : to.unseen ? 1 - unit(t * 50) : 1;
+    world.style.opacity = bare ? '0' : String((hop ? unit(Math.abs(t - .5) * 5 - .6) : 1) * shown);
     world.style.clipPath = small ? `inset(0 0 ${Math.max(0, vh - (t < .5 ? boxA : boxB).bottom).toFixed(0)}px 0)` : '';
     ['yaw', 'pitch', 'aim', 'x', 'y', 'shadow', 'blinds'].forEach((key) => { view[key] = mix(a[key], b[key], hop && (key === 'x' || key === 'y') ? k : e); });
     // The blinds belong to the first and last scene only; they are gone early and arrive late.
@@ -1054,13 +1055,6 @@ const startWorld = () => {
         label.style.transform = `translate(${x.toFixed(1)}px,${((.5 - position.y * .5) * vh - edge.top - 8).toFixed(1)}px)`;
       });
     }
-    const keyLabel = $('key-label');
-    keyLabel.hidden = hoveredKey < 0 || t !== 0 || from.name !== 'skills';
-    if (!keyLabel.hidden) {
-      const [x, y, z] = cellsOf.keyboard[hoveredKey];
-      position.set(x, y + 2.4, z).project(camera);
-      keyLabel.style.transform = `translate(${((position.x * .5 + .5) * vw - boxA.x + boxA.w / 2).toFixed(1)}px,${((.5 - position.y * .5) * vh - boxA.top).toFixed(1)}px) translate(-50%,-100%)`;
-    }
     return moving;
   };
 
@@ -1102,7 +1096,6 @@ const startWorld = () => {
     let start = 0;
     return cell < 0 ? undefined : roles.find((role) => { start += role.to - role.from; return cell < start; });
   };
-  const keyAt = (at) => { const cell = instanceAt(at, $('skills-stage').getBoundingClientRect()); return cell < toolItems.length ? cell : -1; };
   const turnable = {
     down() { pointer.held = true; pointer.vy = 0; pointer.wanted = 0; },
     drag(at, dx, dy) {
@@ -1115,7 +1108,6 @@ const startWorld = () => {
     leave() { pointer.wanted = 0; wake(); },
   };
   const pushes = { ...turnable, hover(at) { pointer.wanted = at.touch ? 0 : 1; wake(); } };
-  [$('hero-stage'), $('work-stage'), $('about-stage'), $('contact-stage')].forEach((stage) => bindPointer(stage, pushes));
   const towerStage = $('tower');
   bindPointer(towerStage, {
     ...turnable,
@@ -1125,21 +1117,6 @@ const startWorld = () => {
     },
     hover(at) { towerStage.classList.toggle('is-hover', Boolean(roleOfCell(instanceAt(at, towerStage.getBoundingClientRect())))); },
   });
-  const keyStage = $('skills-stage');
-  const hoverKey = (index) => {
-    if (index === hoveredKey) return;
-    hoveredKey = index;
-    if (index >= 0) $('key-label').textContent = toolItems[index].textContent;
-    keyStage.classList.toggle('is-hover', index >= 0);
-    wake();
-  };
-  bindPointer(keyStage, {
-    ...turnable,
-    tap(at) { const index = keyAt(at); hoverKey(index); toolItems[index]?.querySelector('button')?.click(); },
-    hover(at) { hoverKey(keyAt(at)); },
-    leave() { hoverKey(-1); },
-  });
-  document.addEventListener('kit:change', ({ detail }) => { keyGoal.fill(0); detail.forEach((i) => { keyGoal[i] = 1; }); wake(); });
   addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     pointer.x = event.clientX / innerWidth * 2 - 1;
@@ -1154,13 +1131,6 @@ const startWorld = () => {
   new MutationObserver(() => { paint(); draw(0); wake(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   canvas.addEventListener('webglcontextrestored', measure);
   reduceMotion.addEventListener('change', measure);
-  const blink = setInterval(() => {
-    if (reduceMotion.matches || blinks >= 7) { clearInterval(blink); cursorOff = false; wake(); return; }
-    if (intro < 1 || here?.from.name !== 'hero' || document.hidden) return;
-    blinks += 1;
-    cursorOff = !cursorOff;
-    wake();
-  }, 560);
   paint();
   measure();
 };
