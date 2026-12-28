@@ -6,9 +6,9 @@ Personal portfolio covering projects, experience, skills, and writing.
 
 ## Screenshots
 
-| Light | Dark |
+| Home | Projects |
 | --- | --- |
-| ![Home page, light theme](docs/screenshots/home-light.png) | ![Home page, dark theme](docs/screenshots/home-dark.png) |
+| ![Home page with a code editor introducing Aditya](docs/screenshots/home.png) | ![Counting Stars project with a live preview](docs/screenshots/projects.png) |
 
 | Experience | Mobile |
 | --- | --- |
