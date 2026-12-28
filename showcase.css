@@ -54,55 +54,105 @@
 .sc-forecast{background:linear-gradient(#fbe3da,#faf6f3 70%)}
 .sc-forecast b{font-size:2.1em;color:#c4441c}.sc-forecast p{margin-top:.4em;font-size:.84em;opacity:.85}
 
-/* Counting Stars: the clan site's own dark navy, its yellow star and blue accent. Three pages slide past: home, a war, joining. */
-.s-counting-stars{background:radial-gradient(70% 60% at 50% 0,#0b1f4d,#020617 70%);color:#f8fafc;font-size:1.6cqw}
-.cs-nav{position:absolute;z-index:1;inset:0 0 auto;display:flex;align-items:center;gap:.9em;height:4.2em;padding-inline:2em;border-bottom:1px solid #1e293b;background:#05070d}
-.cs-logo{display:grid;place-items:center;width:2.2em;aspect-ratio:1;border-radius:.55em;background:#0f172a;color:#facc15;font-size:1.1em}
-.cs-name b{display:block;font-weight:800;letter-spacing:.02em}.cs-name small{font:400 .74em var(--font-figure)}
-.cs-nav nav{display:flex;gap:1.7em;margin-left:auto;color:#94a3b8;font-size:.92em}.cs-nav nav span{transition:color .3s}.cs-nav nav .on{color:#fff;font-weight:700}
-.cs-joinus,.cs-admin{padding:.5em 1.1em;border-radius:.5em;font-weight:700;font-size:.92em}
-.cs-joinus{background:#facc15;color:#0f172a;transition:box-shadow .4s}.cs-joinus.is-flipped{box-shadow:0 0 0 .3em rgb(250 204 21/.25)}
-.cs-admin{border:1px solid #334155;background:#111827}
-.cs-pages{position:absolute;inset:4.2em 0 0;translate:0 calc(var(--page,0)*-100%);transition:translate .9s var(--ease-out)}
-.cs-pages section{position:absolute;top:0;left:0;display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;padding:2em 2.4em}
-.cs-pages .cs-war{top:100%}.cs-pages .cs-join{top:200%}
-.cs-hero{display:flex;align-items:center;gap:2em}
-.cs-badge{position:relative;display:grid;flex:none;place-items:center;width:8em;aspect-ratio:1;border:1px solid #1e293b;border-radius:1.4em;background:#0f172a}
-.cs-badge i{width:2.2em;aspect-ratio:1;border:.22em solid #1e293b;border-top-color:#3b82f6;border-radius:50%;animation:cs-spin 1s linear infinite;transition:opacity .3s}
-.cs-badge b{position:absolute;color:#facc15;font-size:4.4em;line-height:1;opacity:0;scale:.3;rotate:-40deg;transition:opacity .4s,scale .6s var(--ease-out),rotate .6s var(--ease-out);text-shadow:0 0 .4em rgb(250 204 21/.5)}
-.cs-badge.is-flipped i{opacity:0}.cs-badge.is-flipped b{opacity:1;scale:1;rotate:0deg}
-@keyframes cs-spin{to{rotate:360deg}}
-.cs-hero h4{font-size:3.9em;font-weight:800;line-height:1;letter-spacing:-.03em}.cs-hero h4 b{color:#2f6bff;font-weight:800}
-.cs-hero p{max-width:34em;margin-top:.7em;color:#cbd5e1}
-.cs-tag{display:flex;align-items:center;gap:.8em;margin-top:.9em}.cs-tag em{padding:.3em .7em;border:1px solid #334155;border-radius:.5em;background:#0f172a;font:400 .86em var(--font-figure)}
-.cs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;margin-top:2em;padding-top:2em;border-top:1px solid #1e293b}
-.cs-card{position:relative;min-width:0;padding:1.1em 1.3em;border:1px solid #1e293b;border-radius:1em;background:rgb(15 23 42/.75)}
-.cs-card small{color:#64748b;opacity:1}
-.cs-stats b{--k:clamp(0,calc((var(--p,0) - var(--at))*12),1);display:block;margin-top:.35em;font-size:1.9em;opacity:var(--k);font-variant-numeric:tabular-nums}
-.cs-skel{position:absolute;bottom:1.2em;left:1.3em;width:5em;height:1.9em;border-radius:.3em;background:#1e293b;opacity:calc(1 - clamp(0,calc((var(--p,0) - var(--at))*12),1));animation:pulse 1.2s ease-in-out infinite}
-.cs-head .red{color:#f87171}.cs-banner .blue{color:#60a5fa}
-.cs-head small,.cs-banner>small{font-weight:700;letter-spacing:.04em}
-.cs-head h5,.cs-banner h5{font-size:2.1em;font-weight:800;line-height:1.15}
-.cs-board{display:grid;grid-template-columns:1.7fr 1fr;gap:1em;margin-top:1.1em}
-.cs-live{display:grid;gap:.55em;background:#020617}
-.cs-score{display:flex;align-items:end;justify-content:space-between;margin-bottom:.3em}
-.cs-score b{display:block;color:#facc15;font-size:3.2em;line-height:1;font-variant-numeric:tabular-nums}.cs-score u{margin-left:.15em;color:#475569;font-size:.45em}
-.cs-score em{display:flex;align-items:center;gap:.45em;padding:.25em .8em;border-radius:9em;background:rgb(248 113 113/.14);color:#fca5a5;font-size:.84em}
-.cs-score em::before{width:.5em;aspect-ratio:1;border-radius:50%;background:currentColor;content:"";animation:pulse 1.2s ease-in-out infinite}
-.cs-attack{display:grid;grid-template-columns:1.2em 1fr auto;align-items:center;gap:.9em;padding:.42em .9em;border-radius:.6em;background:#0f172a}
-.cs-attack>i{color:#64748b;font-family:var(--font-figure)}
-.cs-bar{height:.5em;overflow:hidden;border-radius:9em;background:#1e293b}
-.cs-bar u{display:block;width:calc(var(--w)*clamp(0,calc((var(--p,0) - var(--at))*18),1)*100%);height:100%;border-radius:9em;background:linear-gradient(90deg,#2f6bff,#facc15)}
-.cs-star{--k:clamp(0,calc((var(--p,0) - var(--at,9))*40),1);display:inline-block;margin-left:.1em;color:color-mix(in oklab,#facc15 calc(var(--k)*100%),#1e293b);font-size:1.7em;line-height:1;scale:calc(.5 + var(--k)*.5);rotate:calc((1 - var(--k))*-70deg);text-shadow:0 0 calc(var(--k)*.55em) rgb(250 204 21/.8)}
-.cs-side{display:grid;gap:1em}
-.cs-side .cs-card{display:flex;align-items:center;justify-content:space-between;background:#020617}.cs-side b{font-size:1.7em}
-.cs-banner{height:100%;padding:2em 2.4em;border:1px solid #1e3a8a;border-radius:1.4em;background:radial-gradient(60% 90% at 90% 100%,#2a1a5e,transparent),linear-gradient(135deg,#0b1f4d,#0f172a)}
-.cs-banner p{max-width:36em;margin-top:.6em;color:#cbd5e1}
-.cs-form{display:grid;grid-template-columns:1fr auto;align-items:end;gap:1em;margin-top:1.6em}
-.cs-field{display:block;min-height:4.2em;padding:.6em 1em;border:1px solid #334155;border-radius:.7em;background:#020617}
-.cs-btn{display:grid;padding:.85em 1.4em;border-radius:.7em;background:#2563eb;color:#fff;transition:background-color .3s,color .3s}
-.cs-btn b{grid-area:1/1;transition:opacity .3s,translate .3s}.cs-btn b+b,.cs-btn.is-flipped b{opacity:0;translate:0 .5em}
-.cs-btn.is-flipped{background:#facc15;color:#0f172a}.cs-btn.is-flipped b+b{opacity:1;translate:0}
+/* Counting Stars: the clan site's night sky, gold and parchment, in its own game lettering. Three pages pass: home with the floating village, a war's scoreboard, an application. */
+@font-face{font-family:"Lilita One";src:url("assets/fonts/lilita-one-400.woff2") format("woff2");font-weight:400;font-display:swap}
+.s-counting-stars{--cs-ink:#1b1531;--cs-night:#14203f;--cs-stone:#1e2f5b;--cs-edge:#0c1530;--cs-mist:#c0cbe9;--cs-paper:#f4e6c6;--cs-paper-deep:#e6d09f;--cs-display:"Lilita One",var(--font-text);background:var(--cs-night);color:#f8fafc;font-size:1.6cqw}
+.s-counting-stars img{display:block;max-width:none;height:auto}
+.cs-let{color:#fff;font-family:var(--cs-display);font-weight:400;letter-spacing:.01em;-webkit-text-stroke:.13em var(--cs-ink);paint-order:stroke fill;text-shadow:0 .075em 0 var(--cs-ink)}
+.cs-num{font-family:var(--cs-display);font-weight:400;line-height:1.05;font-variant-numeric:tabular-nums}
+.cs-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.45em 1.15em .58em;border:.12em solid var(--cs-ink);border-radius:.75em;font:400 1.05em/1.1 var(--cs-display);white-space:nowrap;transition:scale .2s,filter .2s}
+.cs-btn.gold{background:linear-gradient(#ffe07a,#ffc42e 48%,#f7a81b 52%,#f3a017);color:var(--cs-ink);box-shadow:inset 0 .12em 0 #fff2bd,inset 0 -.24em 0 #bf6d08,0 .3em .7em rgb(9 12 32/.35)}
+.cs-btn.green{background:linear-gradient(#c5ee76,#93d43c 48%,#7cc42b 52%,#79bf2a);color:#14290a;box-shadow:inset 0 .12em 0 #e8fbc0,inset 0 -.24em 0 #477f12,0 .3em .7em rgb(9 12 32/.35)}
+.cs-btn.night{background:linear-gradient(#5a72b4,#435a9b 48%,#384e8c 52%,#364b87);color:#fff;box-shadow:inset 0 .12em 0 #8ba0da,inset 0 -.24em 0 #202f5e,0 .3em .7em rgb(9 12 32/.35)}
+.cs-btn.tap,.cs-btn.is-flipped{scale:.94;filter:brightness(1.12)}
+.cs-clip{position:relative;width:.72em;aspect-ratio:1;margin:.22em 0 0 .3em;border:.12em solid;border-radius:.2em;background:#3f559a}
+.cs-clip::before{position:absolute;z-index:-1;inset:-.4em .16em .16em -.4em;border:.12em solid;border-radius:.2em;content:""}
+.cs-nav{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;height:4.4em;padding-inline:2em;border-bottom:.12em solid var(--cs-edge);background:var(--cs-night)}
+.cs-nav>img{width:2.9em;margin-right:.7em}
+.cs-name{margin-right:auto}.cs-name b{display:block;font:400 1.35em/1.15 var(--cs-display)}.cs-name small{color:var(--cs-mist);font-size:.82em;line-height:1.2;opacity:1}
+.cs-nav nav{display:flex;gap:.15em}
+.cs-nav nav span{padding:.5em .85em;border-radius:.7em;color:#d9e0f4;font-size:.92em;font-weight:700;transition:background-color .25s,color .25s,scale .2s}
+.cs-nav nav .tap{background:rgb(255 255 255/.09);color:#fff;scale:.93}.cs-nav nav .on{background:#30447a;color:#fff}
+.cs-nav .cs-btn{margin-left:.8em;padding:.36em .95em .5em;font-size:.95em}
+.cs-pages{position:absolute;inset:4.4em 0 0;translate:0 calc(var(--page,0)*-100%);transition:translate .8s var(--ease-out)}
+.cs-pages>section{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden}
+.cs-pages>.cs-war{top:100%}.cs-pages>.cs-join{top:200%}
+.cs-wall{position:absolute;inset:auto 0 -1px;height:1.15em;background:conic-gradient(from 90deg at 50% 50%,var(--cs-night) 180deg,transparent 0 270deg,var(--cs-night) 0) 0 0/3.9em 100% repeat-x}
+
+.cs-hero{position:relative;height:26.6em;overflow:hidden;background:linear-gradient(#14245a,#29478f 42%,#5a74bd 72%,#e6a184)}
+.cs-sky{position:absolute;top:0;left:0;width:.16em;aspect-ratio:1;border-radius:50%;animation:cs-twinkle 2.6s ease-in-out infinite alternate}
+.cs-sky+.cs-sky{animation-duration:3.4s;animation-delay:-1.7s}
+@keyframes cs-twinkle{from{opacity:.3}}
+.cs-isle{--k:clamp(0,calc((var(--p,0) - .02)*7),1);position:absolute;top:4.1em;right:1.5em;width:31em;opacity:var(--k);translate:0 calc((1 - var(--k))*1.6em)}
+.cs-isle>div{animation:cs-bob 3.9s ease-in-out infinite alternate}.cs-isle>div img{width:100%}
+@keyframes cs-bob{from{translate:0 -.26em}to{translate:0 .26em}}
+.cs-gold{position:absolute;top:var(--y);left:var(--x);width:2.8em;opacity:0;scale:.2;transition:opacity .25s,scale .6s cubic-bezier(.34,1.56,.64,1);animation:cs-bob 2.25s var(--d) ease-in-out infinite alternate}
+.cs-gold.is-flipped{opacity:1;scale:1}
+.cs-gold img{width:100%;animation:cs-sway 2.85s var(--d) ease-in-out infinite alternate}
+@keyframes cs-sway{from{transform:rotateY(-44deg)}to{transform:rotateY(44deg)}}
+.cs-copy{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:91%;padding-left:2em}
+.cs-copy h4{font-size:4.7em;line-height:.92}
+.cs-copy p{max-width:23em;margin-top:1.2em;font-size:1.02em;line-height:1.5}
+.cs-acts{display:flex;gap:.65em;margin-top:1.4em}
+.cs-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1em;padding:1.5em 2em 0}
+.cs-res{display:flex;align-items:center;min-width:0}
+.cs-res img{position:relative;z-index:1;flex:none;width:4.3em}
+.cs-res>span{position:relative;flex:1;min-width:0;margin-left:-1.2em;padding:.5em .5em .6em 1.7em;border:.12em solid var(--cs-edge);border-radius:.8em;background:var(--cs-stone);box-shadow:inset 0 .18em 0 rgb(8 13 34/.35)}
+.cs-res small{color:#d9e0f4;font-size:.8em;font-weight:700;opacity:1}
+.cs-res .cs-num{display:block;font-size:1.7em;opacity:clamp(0,calc((var(--p,0) - var(--at))*14),1)}
+.cs-skel{position:absolute;bottom:.75em;left:1.7em;width:3.6em;height:1.3em;opacity:calc(1 - clamp(0,calc((var(--p,0) - var(--at))*14),1))}
+.cs-skel::before{position:absolute;inset:0;border-radius:.35em;background:rgb(255 255 255/.13);content:"";animation:cs-wait 1.4s ease-in-out infinite alternate}
+@keyframes cs-wait{to{opacity:.45}}
+
+.cs-pages>.cs-war{padding:1.4em 2em 0}
+.cs-score{position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:.12em solid var(--cs-ink);border-radius:1.2em}
+.cs-team{min-width:0;padding:1.2em 1.7em 5.5em;font-weight:700}
+.cs-team.us{background:linear-gradient(#2f6cc4,#1f4b95)}.cs-team.them{background:linear-gradient(#a83a33,#7a2229);text-align:right}
+.cs-who,.cs-big{display:flex;align-items:center;gap:.8em}
+.cs-team.them :is(.cs-who,.cs-big){flex-direction:row-reverse}
+.cs-who img{width:3.4em}.cs-team.them .cs-who img{filter:hue-rotate(150deg) saturate(.9)}
+.cs-who b{display:block;font-size:1.55em;line-height:1.15}.cs-who small{font-size:.85em;opacity:1}
+.cs-big{gap:.5em;margin-top:.6em}.cs-big img{width:4.6em}.cs-big>b{font-size:4.6em;line-height:1}
+.cs-dest{display:flex;align-items:baseline;justify-content:space-between;margin-top:.7em}.cs-dest .cs-num{font-size:1.2em}
+.cs-bar{display:block;height:.85em;margin-top:.3em;overflow:hidden;border:.12em solid var(--cs-ink);border-radius:.5em;background:rgb(11 17 40/.75)}
+.cs-bar u{display:block;height:100%;background:linear-gradient(#ffe07a,#ffc42e 50%,#f3a017 50%);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease-out)}
+.cs-team.them .cs-bar u{transform-origin:right}
+.cs-score.is-flipped .cs-bar u{transform:scaleX(var(--w))}
+.cs-status{position:absolute;bottom:.9em;left:50%;min-width:13em;padding:.45em 1.4em .55em;border:.12em solid var(--cs-ink);border-radius:.8em;background:var(--cs-paper);color:var(--cs-ink);box-shadow:inset 0 0 0 .25em var(--cs-paper-deep);text-align:center;transform:translateX(-50%)}
+.cs-status b{display:block;font:400 1.5em/1.15 var(--cs-display)}.cs-status small{font-weight:700;opacity:1}
+.cs-war h5,.cs-cols h5{font:400 1.7em/1.1 var(--cs-display)}
+.cs-war h5{margin-top:.65em}
+.cs-fighters{display:grid;gap:.4em;margin-top:.5em}
+.cs-fighter{display:grid;grid-template-columns:1.4em 2.3em 1fr 10.5em 10.5em;align-items:center;gap:.9em;padding:.4em 1.2em .5em .9em;border:.12em solid var(--cs-edge);border-radius:.9em;background:var(--cs-stone);box-shadow:inset 0 .12em 0 rgb(255 255 255/.12),inset 0 -.24em 0 rgb(8 13 34/.35)}
+.cs-fighter>i{color:#d9e0f4;font:400 1.2em/1 var(--cs-display);text-align:center}
+.cs-fighter>img{width:2.3em}.cs-fighter>b{font-size:1.05em}
+.cs-atk{display:flex;align-items:center;gap:.6em;color:var(--cs-mist)}.cs-atk em{color:#fff;font:400 1.2em/1 var(--cs-display)}
+.cs-stars{display:flex}
+.cs-st{position:relative;width:1.55em;margin-right:-.1em}.cs-st img{width:100%}
+.cs-st img+img{position:absolute;inset:0;opacity:0;scale:.2;rotate:-50deg;transition:opacity .2s,scale .5s cubic-bezier(.34,1.56,.64,1),rotate .5s var(--ease-out)}
+.cs-st.is-flipped img+img{opacity:1;scale:1;rotate:0deg}
+
+.cs-ph{position:relative;display:flex;align-items:center;justify-content:space-between;padding:1.5em 3.2em 2.6em 2em;background:linear-gradient(#1b3066,#35539b 70%,#5a74bb)}
+.cs-ph h4{font-size:3.5em;line-height:1}.cs-ph p{max-width:30em;margin-top:.9em}.cs-ph img{width:7.2em}
+.cs-cols{display:grid;grid-template-columns:1fr 1.3fr;align-items:start;gap:2.4em;padding:1.5em 2em 0}
+.cs-asks{display:grid;gap:.85em}
+.cs-ask{display:flex;align-items:center;gap:.8em}.cs-ask img{width:3.3em}
+.cs-ask small{color:var(--cs-mist);font-size:.88em;opacity:1}.cs-ask b{display:block;font:400 1.45em/1.1 var(--cs-display)}
+.cs-paper{display:grid;border:.12em solid var(--cs-ink);border-radius:1.1em;background:var(--cs-paper);color:var(--cs-ink);box-shadow:inset 0 0 0 .3em var(--cs-paper-deep),0 .6em 1.5em rgb(9 12 32/.3)}
+.cs-paper>div{grid-area:1/1;transition:opacity .35s,scale .5s var(--ease-out)}
+.cs-form{display:grid;gap:.7em;padding:1.3em 1.5em 1.4em}
+.cs-form small{margin-bottom:.3em;font-weight:700;opacity:1}
+.cs-two{display:grid;grid-template-columns:1.5fr 1fr;gap:.9em}
+.cs-field{display:flex;align-items:center;min-height:2.6em;padding:.45em .8em;border:.12em solid #a68555;border-radius:.65em;background:#fffaf0;transition:border-color .2s,box-shadow .2s}
+.cs-field.tall{align-items:flex-start;min-height:4.1em}
+.cs-field.pick::after{margin-left:auto;content:"⌄"}
+.cs-field:not(.on) .caret{visibility:hidden}
+.cs-field.on{border-color:#a24d07;box-shadow:0 0 0 .18em rgb(162 77 7/.22)}
+.cs-sent{display:grid;place-items:center;align-content:center;gap:.5em;padding:1.5em;text-align:center;opacity:0;scale:.94}
+.cs-sent img{width:6.4em;scale:.2;rotate:-60deg;transition:scale .7s cubic-bezier(.34,1.56,.64,1),rotate .7s var(--ease-out)}
+.cs-sent p{max-width:22em}
+.cs-paper.is-flipped .cs-form{opacity:0}
+.cs-paper.is-flipped .cs-sent{opacity:1;scale:1}.cs-paper.is-flipped .cs-sent img{scale:1;rotate:0deg}
 
 /* Government Schemes Graph RAG */
 .s-graph-rag{display:grid;grid-template-columns:20% 1fr;background:#0d1028;color:#eceaff}

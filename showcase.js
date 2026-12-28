@@ -241,6 +241,11 @@ const koiPond = (el, pointer) => {
 const MOVIES = [{"t":"Toy Story","y":"1995","r":[5.0,4.0,3.0,0,4.5,0,0,5.0],"s":0.26},{"t":"Jumanji","y":"1995","r":[3.5,0,0,0,3.5,0,3.0,0],"s":0.0},{"t":"Heat","y":"1995","r":[0,5.0,0,4.0,0,0,0,0],"s":0.86},{"t":"GoldenEye","y":"1995","r":[0,4.5,0,0,0,4.0,0,0],"s":0.82},{"t":"Sense and Sensibility","y":"1995","r":[0,0,5.0,0,0,0,4.5,0],"s":0.0},{"t":"Toy Story 2","y":"1999","r":[4.5,0,0,0,5.0,0,0,4.0],"s":0.0},{"t":"The Matrix","y":"1999","r":[0,0,0,5.0,0,4.5,0,0],"s":0.77},{"t":"Pride and Prejudice","y":"2005","r":[0,0,4.5,0,0,0,5.0,0],"s":0.0},{"t":"Die Hard","y":"1988","r":[0,5.0,0,4.5,0,4.0,0,0],"s":1},{"t":"Finding Nemo","y":"2003","r":[4.0,0,0,0,4.5,0,0,4.5],"s":0.0}];
 const POSTERS = [['#ff9d5c', '#b3263c'], ['#5ec8ff', '#2a3f9e'], ['#7dffb0', '#0f6b5c']];
 
+/* Counting Stars' own art: the village and icons rendered from the clan site's 3D kit. Figures there use plain thousands. */
+const art = (name, w = 256, h = 256) => `<img data-src="assets/counting-stars/${name}.webp" alt="" width="${w}" height="${h}" decoding="async">`;
+const tally = (to, a, b) => `<b data-n="${to}" data-a="${a}" data-b="${b}">0</b>`;
+const figures = new Intl.NumberFormat('en-US');
+
 const PROJECTS = {
   salescope: {
     bar: 'salescope · sales overview',
@@ -290,41 +295,75 @@ const PROJECTS = {
 
   'counting-stars': {
     bar: 'counting stars · clan hq',
-    vars: '--bar:#05070d;--bar-ink:#cbd5e1;--glow:#2f6bff;--body:#020617',
+    vars: '--bar:#0c1530;--bar-ink:#d9e0f4;--glow:#5a74bd;--body:#14203f',
+    time: 8400,
     html: `
-      <header class="cs-nav"><i class="cs-logo">★</i><span class="cs-name"><b>COUNTING STARS</b><small>#29QCLVURL</small></span>
-        <nav><span>Home</span><span>Members</span><span>Wars</span><span>Stats</span></nav><em class="cs-joinus" data-flip=".7">Join Us</em><em class="cs-admin">Admin Dashboard</em></header>
+      <header class="cs-nav">${art('shield')}<span class="cs-name"><b>Counting Stars</b><small>#29QCLVURL</small></span>
+        <nav><span>Home</span><span>Members</span><span>Wars</span><span>Stats</span><span>Admin Dashboard</span></nav><span class="cs-btn gold">Join Us</span></header>
       <div class="cs-pages">
         <section class="cs-home">
-          <div class="cs-hero"><span class="cs-badge" data-flip=".07"><i></i><b>★</b></span>
-            <div><h4 ${r(.02)}>Counting <b>Stars</b></h4><p ${r(.06)}>A competitive Clash of Clans community focused on wars, Clan Games, Clan Capital and building a strong team together.</p><span class="cs-tag" ${r(.1)}><small>Clan Tag</small><em>#29QCLVURL</em></span></div></div>
-          <div class="cs-stats">${[['Clan Level', 12, .12], ['Members', 38, .15], ['War Wins', 96, .18], ['Clan Points', 31240, .21]].map(([name, value, at]) => `<div class="cs-card" style="--at:${at}"><small>${name}</small><i class="cs-skel"></i>${count(value, at)}</div>`).join('')}</div>
+          <div class="cs-hero">
+            ${[0, 1].map((layer) => `<i class="cs-sky" style="box-shadow:${Array.from({ length: 24 }, (_, i) => `${(rnd(i + layer * 50 + 3) * 62).toFixed(1)}em ${(rnd(i + layer * 50 + 31) * 19).toFixed(1)}em 0 ${(rnd(i + layer * 50 + 77) * .07).toFixed(2)}em rgb(223 232 255/${(.4 + rnd(i + layer * 50 + 5) * .5).toFixed(2)})`).join(',')}"></i>`).join('')}
+            <div class="cs-isle"><div>${art('village', 800, 538)}</div>${[[20, .1, 0, .09], [43, -3.3, -1.1, .11], [73, 4.6, -2, .13]].map(([x, y, delay, at]) => `<span class="cs-gold" data-flip="${at}" style="--x:${x}%;--y:${y}em;--d:${delay}s">${art('star')}</span>`).join('')}</div>
+            <div class="cs-copy"><h4 class="cs-let" ${r(.02)}>Counting<br>Stars</h4><p ${r(.04)}>A competitive Clash of Clans community focused on wars, Clan Games, Clan Capital and building a strong team together.</p>
+              <div class="cs-acts" ${r(.06)}><span class="cs-btn gold">Join the clan</span><span class="cs-btn night">#29QCLVURL<i class="cs-clip"></i></span></div></div>
+            <i class="cs-wall"></i>
+          </div>
+          <div class="cs-hud">${[['Clan level', 'castle', tally(30, .1, .2)], ['Members', 'helmet', `${tally(42, .13, .23)} / 50`], ['War wins', 'swords', tally(343, .16, .27)], ['Clan points', 'trophy', tally(127750, .19, .31)]].map(([name, icon, value], i) => `<div class="cs-res" style="--at:${(.1 + i * .03).toFixed(2)}">${art(icon)}<span><small>${name}</small><i class="cs-skel"></i><b class="cs-num">${value}</b></span></div>`).join('')}</div>
         </section>
         <section class="cs-war">
-          <div class="cs-head"><small class="red">WAR CENTER</small><h5>Battle Ready</h5></div>
-          <div class="cs-board">
-            <div class="cs-card cs-live"><div class="cs-score"><span><small>Stars earned</small><b><i data-stars>0</i><u>/15</u></b></span><em>War day · live</em></div>
-              ${[3, 3, 2, 3, 2].map((stars, row) => `<div class="cs-attack" style="--at:${(.4 + row * .056).toFixed(3)};--w:${[1, 1, .78, 1, .64][row]}"><i>${row + 1}</i><span class="cs-bar"><u></u></span><span class="cs-stars">${[0, 1, 2].map((i) => `<i class="cs-star" style="--at:${i < stars ? (.415 + row * .056 + i * .013).toFixed(3) : 9}"${i < stars ? ' data-lit' : ''}>★</i>`).join('')}</span></div>`).join('')}
-            </div>
-            <div class="cs-side">${[['War Wins', '⚔', .4], ['War Win Streak', '🔥', .46], ['War League', '🏆', .52]].map(([name, icon, at]) => `<div class="cs-card" ${r(at)}><small>${name}</small><b>${icon}</b></div>`).join('')}</div>
+          <div class="cs-score" data-flip=".41">
+            ${[['us', 'Counting Stars', 30, 54, 93], ['them', 'Night Raiders', 28, 47, 88]].map(([side, name, level, stars, wrecked]) => `<div class="cs-team ${side}"><div class="cs-who">${art('shield')}<span><b class="cs-let">${name}</b><small>Level ${level}</small></span></div>
+              <div class="cs-big">${art('star')}<b class="cs-let">${tally(stars, .41, .55)}</b></div>
+              <div class="cs-dest"><span>Destruction</span><b class="cs-num">${tally(wrecked, .41, .55)}%</b></div><span class="cs-bar"><u style="--w:${wrecked / 100}"></u></span></div>`).join('')}
+            <div class="cs-status" ${r(.5)}><b>We are ahead</b><small>Battle Day, 20 vs 20</small></div>
           </div>
+          <h5 ${r(.43)}>Member performance</h5>
+          <div class="cs-fighters">${[['BATMAN', [3, 100], [3, 100]], ['MrAnaerobic', [3, 100], [2, 86]], ['Athena', [2, 74], null]].map(([name, ...attacks], row) => `<div class="cs-fighter" ${r((.45 + row * .025).toFixed(3))}><i>${row + 1}</i>${art('helmet')}<b>${name}</b>${attacks.map((attack, slot) => {
+    if (!attack) return `<span class="cs-atk">No attack ${slot + 1}</span>`;
+    const at = .5 + row * .036 + slot * .018;
+    return `<span class="cs-atk"><span class="cs-stars">${[0, 1, 2].map((i) => (i < attack[0] ? `<span class="cs-st" data-flip="${(at + i * .008).toFixed(3)}">${art('star-empty')}${art('star')}</span>` : `<span class="cs-st">${art('star-empty')}</span>`)).join('')}</span><em ${r((at + .016).toFixed(3), 20)}>${attack[1]}%</em></span>`;
+  }).join('')}</div>`).join('')}</div>
         </section>
         <section class="cs-join">
-          <div class="cs-banner"><small class="blue">RECRUITMENT</small><h5>Ready to join Counting Stars?</h5><p>Looking for an active clan that participates in wars, Clan Games and Clan Capital? Check our requirements and send us your application.</p>
-            <div class="cs-form"><span class="cs-field"><small>About you</small>${type('Town Hall 13, active daily', .76, .9)}</span><span class="cs-btn" data-flip=".94"><b>Join the Clan →</b><b>Application sent ✓</b></span></div>
+          <div class="cs-ph"><div><h4 class="cs-let">Join the clan</h4><p>Looking for an active and competitive clan? Tell us about yourself and send an application to Counting Stars.</p></div>${art('scroll')}<i class="cs-wall"></i></div>
+          <div class="cs-cols">
+            <div class="cs-asks"><h5>Current requirements</h5>
+              ${[['castle', 'Minimum Town Hall', 'Town Hall 15'], ['shield', 'Minimum Ranked League', 'P.E.K.K.A 22'], ['coins', 'Expected donations', '1,000'], ['swords', 'War participation', 'Required']].map(([icon, name, value]) => `<div class="cs-ask">${art(icon)}<span><small>${name}</small><b>${value}</b></span></div>`).join('')}
+            </div>
+            <div class="cs-paper" data-flip=".955">
+              <div class="cs-form"><h5>Your application</h5>
+                <div class="cs-two"><span><small>Player name *</small><span class="cs-field">${type('Crispy', .77, .8)}</span></span><span><small>Town Hall *</small><span class="cs-field pick"><span data-swap=".82" data-to="TH16">Select</span></span></span></div>
+                <span><small>Why do you want to join? *</small><span class="cs-field tall">${type('Active every day, and I never miss a war attack.', .84, .92)}</span></span>
+                <span class="cs-btn green" data-flip=".935">Submit application</span>
+              </div>
+              <div class="cs-sent">${art('star')}<h5>Application submitted</h5><p>Thanks for applying to Counting Stars. Your application has been received by the clan leadership team.</p></div>
+            </div>
           </div>
         </section>
       </div>`,
     init(el) {
-      const stars = [...el.querySelectorAll('.cs-star[data-lit]')].map((star) => Number(star.style.getPropertyValue('--at')));
-      const total = el.querySelector('[data-stars]');
       const tabs = [...el.querySelectorAll('.cs-nav nav span')];
+      const join = el.querySelector('.cs-nav .cs-btn');
+      const tallies = [...el.querySelectorAll('[data-n]')].map((node) => ({ node, to: Number(node.dataset.n), a: Number(node.dataset.a), b: Number(node.dataset.b) }));
+      const fields = [...el.querySelectorAll('.cs-field [data-type]')].map((node) => ({ field: node.parentElement, a: Number(node.dataset.a), b: Number(node.dataset.b) }));
+      // The art is fetched once the work section is a screen away, not with the page.
+      const pictures = [...el.querySelectorAll('img[data-src]')];
+      new IntersectionObserver((entries, watch) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        pictures.forEach((picture) => { picture.src = picture.dataset.src; });
+        watch.disconnect();
+      }, { rootMargin: '100% 0px' }).observe(el.closest('.show'));
       return (p) => {
-        const page = p < .36 ? 0 : p < .7 ? 1 : 2;
+        const page = p < .34 ? 0 : p < .68 ? 1 : 2;
         el.style.setProperty('--page', page);
-        tabs.forEach((tab, i) => tab.classList.toggle('on', i === [0, 2, -1][page]));
-        const lit = String(stars.filter((at) => p > at + .02).length);
-        if (total.textContent !== lit) total.textContent = lit;
+        tabs.forEach((tab, i) => { tab.classList.toggle('on', i === [0, 2, -1][page]); tab.classList.toggle('tap', i === 2 && p > .31 && p < .34); });
+        join.classList.toggle('tap', p > .65 && p < .68);
+        tallies.forEach(({ node, to, a, b }) => {
+          const shown = figures.format(Math.round(to * ease(clamp((p - a) / (b - a)))));
+          if (node.textContent !== shown) node.textContent = shown;
+        });
+        fields.forEach(({ field, a, b }) => field.classList.toggle('on', p > a - .01 && p < b + .015));
       };
     },
   },
@@ -560,7 +599,7 @@ if (workStage && cards.length) {
     }
     // A scene plays through on its own once it is on stage; scrolling only ever moves it forward faster.
     const scrolled = clamp((line - box.top) / (box.height * .7));
-    const target = reduce.matches ? 1 : Math.max(scrolled, (now - since) / 5600);
+    const target = reduce.matches ? 1 : Math.max(scrolled, (now - since) / (active.def.time || 5600));
     active.p = reduce.matches ? 1 : active.p + (clamp(target) - active.p) * Math.min(1, dt * 5);
     paint(active, clock, dt);
   });
