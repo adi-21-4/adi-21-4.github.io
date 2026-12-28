@@ -52,11 +52,33 @@
   /* Project filter */
   const filters = [...document.querySelectorAll('[data-filter]')];
   const projects = [...document.querySelectorAll('.project')];
+  /* The rail under the model: one mark per project on show, to see how far along you are and to jump. */
+  const rail = $('work-rail');
+  let marks = [];
+  const placeRail = () => {
+    let current = 0;
+    const line = innerHeight * (innerWidth > 900 ? .5 : .56);
+    marks.forEach(({ card }, i) => { if (card.getBoundingClientRect().top < line) current = i; });
+    marks.forEach(({ link }, i) => { if (i === current) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
+  };
+  const buildRail = () => {
+    marks = projects.filter((card) => !card.hidden).map((card) => {
+      const link = document.createElement('a');
+      link.href = `#${card.id}`;
+      link.append(Object.assign(document.createElement('span'), { textContent: card.dataset.short || card.querySelector('h3').textContent }));
+      return { card, link };
+    });
+    rail.replaceChildren(...marks.map(({ link }) => link));
+    rail.hidden = marks.length < 2;
+    placeRail();
+  };
+  buildRail();
   const applyFilter = (category) => {
     filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
     projects.forEach((card) => { card.hidden = category !== 'all' && card.dataset.category !== category; });
     const shown = projects.filter((card) => !card.hidden).length;
     $('results-count').textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}`;
+    buildRail();
     document.dispatchEvent(new CustomEvent('projects:change'));
   };
   filters.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter)));
@@ -110,9 +132,13 @@
 
   /* Header: out of the way while reading down, back as soon as you scroll up. */
   const header = $('site-header');
+  const navLinks = [...document.querySelectorAll('.desktop-nav a')].map((link) => ({ link, section: document.querySelector(link.hash) }));
   let lastY = scrollY;
   const placeHeader = () => {
     const y = scrollY;
+    placeRail();
+    const here = navLinks.findLast(({ section }) => section.getBoundingClientRect().top < innerHeight * .5);
+    navLinks.forEach((item) => { if (item === here) item.link.setAttribute('aria-current', 'true'); else item.link.removeAttribute('aria-current'); });
     header.toggleAttribute('data-scrolled', y > 40);
     if (Math.abs(y - lastY) < 6) return;
     header.toggleAttribute('data-away', y > lastY && y > 120 && $('mobile-nav').hidden);

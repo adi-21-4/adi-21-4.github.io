@@ -528,12 +528,12 @@ const random = (seed) => { const v = Math.sin(seed * 127.1 + 311.7) * 43758.5453
 const shapes = {
   computer: computer('monogram'),
   goodbye: computer('smile'),
-  // A loose ring that leaves the middle clear for the project map.
-  ring: () => Array.from({ length: 420 }, (_, i) => {
-    const a = i * 2.39996;
-    const r = 1 + random(i) * .75;
+  // Loose blocks drifting at both sides, clear of the project map, its title and its caption.
+  ring: () => Array.from({ length: 150 }, (_, i) => {
+    const a = (random(i) - .5) * 1.75;
+    const r = 1 + random(i + 200) * .6;
     const size = .5 + random(i + 900) * 1.3;
-    return [Math.cos(a) * 21 * r, 13 + Math.sin(a) * 13.5 * r, -8 + random(i + 400) * 16, i % 17 ? TINT : PALE, size, size, size, true];
+    return [(i % 2 ? 1 : -1) * Math.cos(a) * 26 * r, 13 + Math.sin(a) * 15 * r, -8 + random(i + 400) * 16, i % 13 ? TINT : PALE, size, size, size, true];
   }),
   // A chart standing up out of a flat sheet of cells: spreadsheet in, picture out.
   salescope: () => {
@@ -692,7 +692,7 @@ const startWorld = () => {
   floor.receiveShadow = true;
   scene.add(floor);
   // Window blinds that are never drawn, only their shadow is. They open and close with the scroll.
-  const blinds = new THREE.InstancedMesh(new THREE.BoxGeometry(70, 1, .1), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), 9);
+  const blinds = new THREE.InstancedMesh(new THREE.BoxGeometry(38, 1, .1), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), 9);
   blinds.castShadow = true;
   blinds.frustumCulled = false;
   scene.add(blinds);
@@ -703,17 +703,17 @@ const startWorld = () => {
     yaw: i % 2 ? .5 : -.5, pitch: .2, sweep: i % 2 ? -.8 : .8, pad: 1.24, shadow: .3,
   }));
   const chapters = [
-    { name: 'hero', shape: 'computer', slot: $('hero-stage'), yaw: -.5, pitch: .24, sweep: .42, push: .3, pad: 1.1, shadow: .22, blinds: 1 },
+    { name: 'hero', shape: 'computer', slot: $('hero-stage'), yaw: -.5, pitch: .24, sweep: .42, push: .3, pad: 1.1, shadow: .2, blinds: 1, blindsX: 15 },
     { name: 'map', shape: 'ring', slot: $('graph'), yaw: 0, pitch: 0, sweep: .25, pad: .86, shadow: 0, fit: [13.5, 21] },
     ...cards,
     ...roles.map((role, i) => ({
       name: `role-${i}`, shape: `tower-${i}`, slot: $('tower'), element: role.element, role,
-      yaw: role.degree ? .65 : role.side * -.35 + .2, pitch: role.degree ? .16 : .3, sweep: .2, pad: 1.16, shadow: .26,
+      yaw: role.degree ? .65 : role.side * -.35 + .2, pitch: role.degree ? .16 : .3, sweep: .2, pad: 1.16, shadow: .15,
       ...(role.degree ? {} : { aim: role.middle, fit: [8.5, 10] }),
     })),
-    { name: 'skills', shape: 'keyboard', slot: $('skills-stage'), yaw: -.42, pitch: .82, sweep: .34, pad: 1.12, shadow: .45, centred: true },
-    { name: 'about', shape: 'pin', slot: $('about-stage'), yaw: -.5, pitch: .16, sweep: .8, pad: 1.24, shadow: .3, centred: true },
-    { name: 'contact', shape: 'goodbye', slot: $('contact-stage'), yaw: .4, pitch: .2, sweep: -.35, pad: 1.16, shadow: .22, centred: true, blinds: 1 },
+    { name: 'skills', shape: 'keyboard', slot: $('skills-stage'), yaw: -.42, pitch: .82, sweep: .34, pad: 1.12, shadow: .45, centred: true, arrive: .7 },
+    { name: 'about', shape: 'pin', slot: $('about-stage'), yaw: -.5, pitch: .16, sweep: .8, pad: 1.34, shadow: .3, centred: true, arrive: .74 },
+    { name: 'contact', shape: 'goodbye', slot: $('contact-stage'), yaw: .4, pitch: .2, sweep: -.35, pad: 1.16, shadow: .2, centred: true, blinds: 1, blindsX: -13 },
   ];
   roles.forEach((_, i) => { shapes[`tower-${i}`] = () => towerCells(i); });
 
@@ -780,6 +780,19 @@ const startWorld = () => {
     axis: new THREE.Vector3(random(i + 5) - .5, random(i + 6) - .5, random(i + 8) - .5).normalize(),
   }));
 
+  // No two toy blocks are quite the same shade.
+  const shade = Float32Array.from({ length: COUNT }, (_, i) => 1 + (random(i + 31) - .5) * .13);
+
+  /* The screen is alive: the cursor blinks a few times on arrival, and the smile looks at your pointer. */
+  const pixelOf = (shape) => Array.from({ length: COUNT }, (_, i) => {
+    const cell = cellsOf[shape][poses[shape].cell[i]];
+    return cell && cell[4] === undefined && cell[2] >= 0 && cell[2] < .5 && cell[1] > 5 ? [cell[0] + 9, 17 - cell[1]] : null;
+  });
+  const helloPixels = pixelOf('computer');
+  const smilePixels = pixelOf('goodbye');
+  let cursorOff = false;
+  let blinks = 0;
+
   let palette = [];
   const paint = () => { palette = PALETTE.map(token); };
 
@@ -808,7 +821,7 @@ const startWorld = () => {
       } else if (chapter === firstCard) { at = topOf($('work')) + vh * .05; span = .8; }
       else if (chapter.card) { at = topOf(element) - vh * .1; span = .75; }
       else if (element) { at = topOf(element) + element.offsetHeight / 2 - vh * .56; span = .42; }
-      else if (chapter.centred) at = topOf(slot) + slot.offsetHeight / 2 - vh * (small ? .62 : .56);
+      else if (chapter.centred) { at = topOf(slot) + slot.offsetHeight / 2 - vh * (small ? .62 : chapter.arrive ?? .56); span = .44; }
       return { chapter, at: Math.min(at, maxScroll - 4), span: still ? .02 : span };
     });
     stops.forEach((stop, i) => {
@@ -861,7 +874,7 @@ const startWorld = () => {
       yaw: chapter.yaw + chapter.sweep * (reduceMotion.matches ? 0 : stay),
       pitch: chapter.pitch,
       dist: far * (1 - (chapter.push ?? 0) * (reduceMotion.matches ? 0 : ease(stay))),
-      aim: chapter.aim, x: box.x, y: box.y, shadow: chapter.shadow, blinds: smallScreen.matches ? 0 : chapter.blinds ?? 0,
+      aim: chapter.aim, x: box.x, y: box.y, shadow: chapter.shadow, blinds: smallScreen.matches ? 0 : chapter.blinds ?? 0, blindsX: chapter.blindsX ?? 0,
     };
   };
 
@@ -906,6 +919,9 @@ const startWorld = () => {
     world.style.opacity = bare ? '0' : hop ? String(unit(Math.abs(t - .5) * 5 - .6)) : '1';
     world.style.clipPath = small ? `inset(0 0 ${Math.max(0, vh - (t < .5 ? boxA : boxB).bottom).toFixed(0)}px 0)` : '';
     ['yaw', 'pitch', 'aim', 'x', 'y', 'shadow', 'blinds'].forEach((key) => { view[key] = mix(a[key], b[key], hop && (key === 'x' || key === 'y') ? k : e); });
+    // The blinds belong to the first and last scene only; they are gone early and arrive late.
+    view.blinds = a.blinds * unit(1 - e * 3) + b.blinds * unit(e * 3 - 2);
+    view.blindsX = b.blinds && e > .5 ? b.blindsX : a.blindsX;
     view.dist = Math.exp(mix(Math.log(a.dist), Math.log(b.dist), e));
 
     // Nothing to show while the stage in use is well off screen.
@@ -958,12 +974,15 @@ const startWorld = () => {
     if (blinds.visible) {
       qa.setFromUnitVectors(away.set(0, 0, 1), target.copy(sunFrom).normalize());
       for (let i = 0; i < 9; i += 1) {
-        position.set(0, (i - 4) * 5.2 + (1 - view.blinds) * 6, 0).applyQuaternion(qa).addScaledVector(target, 32).add(sun.target.position);
+        position.set(view.blindsX, (i - 4) * 5.2 + (1 - view.blinds) * 6, 0).applyQuaternion(qa).addScaledVector(target, 32).add(sun.target.position);
         blinds.setMatrixAt(i, matrix.compose(position, qa, scale.set(1, 1.9 * view.blinds, 1)));
       }
       blinds.instanceMatrix.needsUpdate = true;
     }
 
+    const look = (value) => Math.round(clamp(value, -1, 1));
+    const lookX = still ? 0 : look(((pointer.sx * .5 + .5) * vw - view.x) / (vw * .22));
+    const lookY = still ? 0 : look(((pointer.sy * .5 + .5) * vh - view.y) / (vh * .3));
     const A = poses[from.shape];
     const B = poses[to.shape];
     for (let i = 0; i < COUNT; i += 1) {
@@ -974,13 +993,18 @@ const startWorld = () => {
       const dy = B.position[i3 + 1] - A.position[i3 + 1];
       const dz = B.position[i3 + 2] - A.position[i3 + 2];
       position.set(A.position[i3] + dx * p, A.position[i3 + 1] + dy * p, A.position[i3 + 2] + dz * p);
-      scale.set(mix(A.scale[i3], B.scale[i3], p), mix(A.scale[i3 + 1], B.scale[i3 + 1], p), mix(A.scale[i3 + 2], B.scale[i3 + 2], p));
+      // Pieces the next shape has no use for vanish early, and extra ones appear late, so the air never fills up.
+      const s = !B.scale[i3] ? unit(p * 2.4) : !A.scale[i3] ? unit(p * 2.4 - 1.4) : p;
+      scale.set(mix(A.scale[i3], B.scale[i3], s), mix(A.scale[i3 + 1], B.scale[i3 + 1], s), mix(A.scale[i3 + 2], B.scale[i3 + 2], s));
       qa.fromArray(A.rotation, i * 4);
       if (p > 0) {
         qa.slerp(qb.fromArray(B.rotation, i * 4), p);
         // Blocks that barely move, like the tower between two roles, slide instead of flying.
         const arc = 4 * p * (1 - p) * unit((Math.abs(dx) + Math.abs(dy) + Math.abs(dz) - 2) / 8);
         position.addScaledVector(flight.swing, arc);
+        // In the air every piece is a small cube, so a crowd in flight stays light and text stays readable.
+        const small = unit(arc * 2.5);
+        scale.set(mix(scale.x, Math.min(scale.x, .62), small), mix(scale.y, Math.min(scale.y, .62), small), mix(scale.z, Math.min(scale.z, .62), small));
         qa.premultiply(spin.setFromAxisAngle(flight.axis, arc * 2.6));
       }
       if (intro < 1) {
@@ -994,6 +1018,12 @@ const startWorld = () => {
       }
       color.copy(palette[A.kind[i]]);
       if (p > 0) color.lerp(palette[B.kind[i]], p);
+      if (t === 0) {
+        const pixel = from.name === 'hero' ? helloPixels[i] : from.name === 'contact' ? smilePixels[i] : null;
+        if (pixel && from.name === 'hero') { if (cursorOff && A.kind[i] === BLUE) color.copy(palette[DARK]); }
+        else if (pixel && pixel[1] < 6) color.copy(palette[SCREENS.smile[pixel[1] - lookY]?.[pixel[0] - lookX] === '#' && pixel[1] - lookY < 6 ? LIME : DARK]);
+      }
+      color.multiplyScalar(shade[i]);
       const key = from.shape === 'keyboard' ? A.cell[i] : to.shape === 'keyboard' ? B.cell[i] : -1;
       if (key >= 0 && key < keyLift.length && keyLift[key] > .001) {
         const lift = keyLift[key] * (from.shape === 'keyboard' ? 1 - p : p);
@@ -1124,6 +1154,13 @@ const startWorld = () => {
   new MutationObserver(() => { paint(); draw(0); wake(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   canvas.addEventListener('webglcontextrestored', measure);
   reduceMotion.addEventListener('change', measure);
+  const blink = setInterval(() => {
+    if (reduceMotion.matches || blinks >= 7) { clearInterval(blink); cursorOff = false; wake(); return; }
+    if (intro < 1 || here?.from.name !== 'hero' || document.hidden) return;
+    blinks += 1;
+    cursorOff = !cursorOff;
+    wake();
+  }, 560);
   paint();
   measure();
 };
