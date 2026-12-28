@@ -98,8 +98,59 @@
     if (place) kitStatus.textContent = `${kitChoice.textContent}: ${uses.length} of these tools, lit below.`;
     else if (tool) kitStatus.textContent = `I used ${kitChoice.textContent} in ${joinNames(usedIn.map((pick) => pick.textContent))}.`;
     else kitStatus.textContent = kitIntro;
+    announceKit();
   };
   [...picks, ...kitTools.map((item) => item.button)].forEach((button) => button.addEventListener('click', () => chooseKit(button)));
+
+  /* The 3D keyboard has one key per listed tool, in the order they are written here. */
+  const toolItems = [...document.querySelectorAll('.skill-grid li')];
+  const announceKit = () => document.dispatchEvent(new CustomEvent('kit:change', {
+    detail: toolItems.flatMap((item, i) => (item.querySelector('[data-lit],[aria-pressed="true"]') ? [i] : [])),
+  }));
+
+  /* Header: out of the way while reading down, back as soon as you scroll up. */
+  const header = $('site-header');
+  let lastY = scrollY;
+  const placeHeader = () => {
+    const y = scrollY;
+    header.toggleAttribute('data-scrolled', y > 40);
+    if (Math.abs(y - lastY) < 6) return;
+    header.toggleAttribute('data-away', y > lastY && y > 120 && $('mobile-nav').hidden);
+    lastY = y;
+  };
+  addEventListener('scroll', placeHeader, { passive: true });
+  placeHeader();
+
+  /* Reveals: headings word by word, supporting text just after. Content is only hidden once this runs. */
+  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-in');
+      seen.unobserve(entry.target);
+    }), { rootMargin: '0px 0px -14% 0px' });
+    document.querySelectorAll('h1, main h2, .project h3').forEach((heading) => {
+      const words = heading.textContent.trim().split(/\s+/);
+      heading.replaceChildren(...words.flatMap((text, i) => {
+        const word = document.createElement('span');
+        const inner = document.createElement('span');
+        word.className = 'word';
+        word.style.setProperty('--i', i);
+        inner.textContent = text;
+        word.append(inner);
+        return i ? [' ', word] : [word];
+      }));
+      heading.classList.add('reveal');
+      seen.observe(heading);
+    });
+    document.querySelectorAll('.section-head p, .project-summary, .project-facts, .project .link, .role, .about-copy > *, .note, .contact-links li').forEach((item) => {
+      item.classList.add('rise');
+      if (item.matches('.project-facts, .contact-links li:nth-child(2)')) item.style.setProperty('--wait', '90ms');
+      if (item.matches('.project .link, .contact-links li:nth-child(n+3)')) item.style.setProperty('--wait', '180ms');
+      seen.observe(item);
+    });
+    // Tabbing to a control must never land on something still hidden.
+    document.addEventListener('focusin', (event) => event.target.closest('.rise')?.classList.add('is-in'));
+  }
 
   /* Mobile navigation */
   const menuToggle = $('menu-toggle');

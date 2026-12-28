@@ -43,7 +43,7 @@
 <link rel="preload" href="assets/fonts/space-grotesk-700.ttf" as="font" type="font/ttf" crossorigin/>
 <link rel="preload" href="assets/fonts/space-grotesk-400.ttf" as="font" type="font/ttf" crossorigin/>
 <link rel="modulepreload" href="assets/vendor/three.min.js"/>
-<link href="style.css?v=41" rel="stylesheet"/>
+<link href="style.css?v=42" rel="stylesheet"/>
 <script>
 (function (root) {
   root.classList.add('js');
@@ -55,28 +55,33 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="hero" id="top">
-<header class="site-header">
+<div aria-hidden="true" class="world" id="world"><canvas id="world-canvas"></canvas></div>
+<header class="site-header" id="site-header">
 <a aria-label="Aditya Joshi, home" class="site-name" href="#top">Aditya Joshi</a>
 <nav aria-label="Main navigation" class="desktop-nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <button aria-label="Switch to dark theme" class="icon-button theme-toggle" id="theme-toggle" type="button"><svg aria-hidden="true" class="theme-icon theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg aria-hidden="true" class="theme-icon theme-icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"/><path d="m16.5 4 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z"/></svg></button>
 <button aria-controls="mobile-nav" aria-expanded="false" aria-label="Open navigation" class="icon-button menu-toggle" id="menu-toggle" type="button"><span></span><span></span></button>
 <nav aria-label="Mobile navigation" class="mobile-nav" hidden id="mobile-nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 </header>
+<div class="hero" id="top">
 <div class="hero-body">
 <div class="hero-copy">
 <h1>Computer engineer building products</h1>
 <p class="hero-lead">I build practical products across full-stack engineering, data, and applied AI.</p>
 <div class="hero-actions"><a class="button button-primary" href="#work">View my work</a><a class="button button-quiet" href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank">Open résumé</a></div>
 </div>
-<section aria-label="Map of projects and the tools they share" class="graph" id="graph">
-<canvas aria-hidden="true" id="graph-canvas"></canvas>
-<div class="graph-labels" id="graph-labels"></div>
-<div class="graph-caption"><p id="graph-status" role="status">Six projects, joined by the tools they share. Pull a node, turn the map, or pick a name.</p><div class="graph-tools"><a class="link" hidden href="#work" id="graph-link">Read about it</a><button class="link" hidden id="graph-reset" type="button">Reset map</button></div></div>
-</section>
+<div aria-hidden="true" class="hero-stage" id="hero-stage"></div>
 </div>
 </div>
 <main id="main">
+<section aria-labelledby="map-title" class="map" id="map">
+<h2 id="map-title">How the projects connect</h2>
+<div class="graph" id="graph">
+<canvas aria-hidden="true" id="graph-canvas"></canvas>
+<div class="graph-labels" id="graph-labels"></div>
+<div class="graph-caption"><p id="graph-status" role="status">Six projects, joined by the tools they share. Pull a node, turn the map, or pick a name.</p><div class="graph-tools"><a class="link" hidden href="#work" id="graph-link">Read about it</a><button class="link" hidden id="graph-reset" type="button">Reset map</button></div></div>
+</div>
+</section>
 <section aria-labelledby="work-title" class="section work" id="work">
 <div class="section-head"><h2 id="work-title">Selected work</h2><p>Product engineering, applied AI, and the systems that connect them.</p></div>
 <div class="work-tools"><div aria-label="Filter projects" class="filter-list" role="group">
@@ -87,7 +92,7 @@
 </div><p aria-live="polite" class="results-count" id="results-count">Showing 6 projects</p></div>
 <div class="work-layout">
 <div class="project-list" id="project-list">
-<article class="project" id="project-salescope" data-category="product" data-shape="salescope">
+<article class="project" id="project-salescope" data-category="product" data-shape="salescope"><div class="project-pin">
 <h3>SalesCope</h3>
 <p class="project-summary">Sales data in. A clearer next move out. A multi-tenant analytics product that turns spreadsheets into dashboards, forecasts, and AI-written insights, with a constrained query DSL to keep generated analysis safe.</p>
 <dl class="project-facts">
@@ -96,8 +101,8 @@
 <div><dt>Built with</dt><dd><ul class="stack"><li>FastAPI</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li></ul></dd></div>
 </dl>
 <a class="link" href="https://github.com/adi-21-4/salescope" rel="noopener" target="_blank">Open the SalesCope repository</a>
-</article>
-<article class="project" id="project-counting-stars" data-category="product" data-shape="counting-stars">
+</div></article>
+<article class="project" id="project-counting-stars" data-category="product" data-shape="counting-stars"><div class="project-pin">
 <h3>Counting Stars</h3>
 <p class="project-summary">A clan HQ with live game stats, war history, recruitment, and an admin dashboard, all connected to the official Clash of Clans API.</p>
 <dl class="project-facts">
@@ -106,8 +111,8 @@
 <div><dt>Built with</dt><dd><ul class="stack"><li>Vue 3</li><li>Flask</li><li>PostgreSQL</li><li>JWT</li></ul></dd></div>
 </dl>
 <a class="link" href="https://github.com/adi-21-4/counting-stars" rel="noopener" target="_blank">Open the Counting Stars repository</a>
-</article>
-<article class="project" id="project-graph-rag" data-category="ai" data-shape="graph-rag" data-short="Schemes Graph RAG">
+</div></article>
+<article class="project" id="project-graph-rag" data-category="ai" data-shape="graph-rag" data-short="Schemes Graph RAG"><div class="project-pin">
 <h3>Government Schemes Graph RAG</h3>
 <p class="project-summary">A voice-enabled assistant for Indian government schemes. A local LLM and Neo4j knowledge graph help turn questions into useful answers across English and Marathi.</p>
 <dl class="project-facts">
@@ -116,8 +121,8 @@
 <div><dt>Built with</dt><dd><ul class="stack"><li>Neo4j</li><li>Flask</li><li>Vue 3</li><li>Web Speech API</li><li>NLP</li></ul></dd></div>
 </dl>
 <a class="link" href="https://github.com/adi-21-4/graphbased-chatbot" rel="noopener" target="_blank">Open the Government Schemes Graph RAG repository</a>
-</article>
-<article class="project" id="project-ascii-habitat" data-category="product" data-shape="ascii-habitat">
+</div></article>
+<article class="project" id="project-ascii-habitat" data-category="product" data-shape="ascii-habitat"><div class="project-pin">
 <h3>ASCII Habitat</h3>
 <p class="project-summary">A living new-tab experience where detailed ASCII animals move cell by cell, react to clicks, and share the screen with a customizable search bar, quick links, and tweaks.</p>
 <dl class="project-facts">
@@ -126,8 +131,8 @@
 <div><dt>Built with</dt><dd><ul class="stack"><li>TypeScript</li><li>Vite</li><li>HTML and CSS</li><li>Canvas 2D</li><li>Chrome Extension Manifest V3</li><li>localStorage</li></ul></dd></div>
 </dl>
 <a class="link" href="https://github.com/adi-21-4/ascii-habitat" rel="noopener" target="_blank">Open the ASCII Habitat repository</a>
-</article>
-<article class="project" id="project-movie-recommender" data-category="ai" data-shape="movie-recommender">
+</div></article>
+<article class="project" id="project-movie-recommender" data-category="ai" data-shape="movie-recommender"><div class="project-pin">
 <h3>Movie Recommender</h3>
 <p class="project-summary">A collaborative-filtering recommendation engine that learns from a viewer’s preferences and turns them into a simple, interactive discovery experience.</p>
 <dl class="project-facts">
@@ -136,8 +141,8 @@
 <div><dt>Built with</dt><dd><ul class="stack"><li>Python</li><li>Scikit-learn</li><li>Pandas</li><li>Flask</li></ul></dd></div>
 </dl>
 <a class="link" href="https://github.com/adi-21-4/movie-recommendation-system" rel="noopener" target="_blank">Open the Movie Recommender repository</a>
-</article>
-<article class="project" id="project-student-bot" data-category="backend" data-shape="student-bot">
+</div></article>
+<article class="project" id="project-student-bot" data-category="backend" data-shape="student-bot"><div class="project-pin">
 <h3>Student Query Bot</h3>
 <p class="project-summary">A lightweight campus help bot for common faculty and administration questions, with tokenization to better understand how students phrase a query.</p>
 <dl class="project-facts">
@@ -146,15 +151,15 @@
 <div><dt>Built with</dt><dd><ul class="stack"><li>JavaScript</li><li>JSON</li><li>NLP</li></ul></dd></div>
 </dl>
 <a class="link" href="https://github.com/adi-21-4/chatbot" rel="noopener" target="_blank">Open the Student Query Bot repository</a>
-</article>
+</div></article>
 </div>
-<div aria-hidden="true" class="work-stage" id="work-stage"><canvas id="work-canvas"></canvas></div>
+<div aria-hidden="true" class="work-stage" id="work-stage"></div>
 </div>
 <a class="link more-link" href="https://github.com/adi-21-4?tab=repositories" rel="noopener" target="_blank">More experiments on GitHub</a>
 </section>
 <section aria-labelledby="experience-title" class="section experience" id="experience">
 <div class="experience-layout">
-<div class="tower" id="tower"><canvas aria-hidden="true" id="tower-canvas"></canvas><div class="tower-labels" id="tower-labels"></div></div>
+<div class="tower" id="tower"><div class="tower-labels" id="tower-labels"></div></div>
 <div class="experience-copy">
 <div class="section-head"><h2 id="experience-title">Experience and education</h2><p>Teams and projects that shaped how I build.</p></div>
 <ol class="roles">
@@ -169,11 +174,14 @@
 </section>
 <section aria-labelledby="skills-title" class="skills" id="skills">
 <div class="section">
+<div class="skills-top">
 <div class="section-head"><h2 id="skills-title">Curiosity, with a toolkit</h2><p>The languages, frameworks, and tools I use to turn ideas into working software.</p></div>
+<div aria-hidden="true" class="skills-stage" id="skills-stage"><span class="key-label" hidden id="key-label"></span></div>
 <div class="kit" id="kit">
 <div aria-labelledby="kit-projects" class="kit-row" role="group"><p id="kit-projects">Projects</p><div><button aria-pressed="false" class="kit-pick" data-pick="salescope" type="button">SalesCope</button><button aria-pressed="false" class="kit-pick" data-pick="counting-stars" type="button">Counting Stars</button><button aria-pressed="false" class="kit-pick" data-pick="graph-rag" type="button">Schemes Graph RAG</button><button aria-pressed="false" class="kit-pick" data-pick="ascii-habitat" type="button">ASCII Habitat</button><button aria-pressed="false" class="kit-pick" data-pick="movie-recommender" type="button">Movie Recommender</button><button aria-pressed="false" class="kit-pick" data-pick="student-bot" type="button">Student Query Bot</button><button aria-pressed="false" class="kit-pick" data-pick="this-site" type="button">This site</button></div></div>
 <div aria-labelledby="kit-roles" class="kit-row" role="group"><p id="kit-roles">Roles</p><div><button aria-pressed="false" class="kit-pick" data-pick="frontend-associate" type="button">Frontend Associate</button><button aria-pressed="false" class="kit-pick" data-pick="ai-ml-intern" type="button">AI/ML Intern</button><button aria-pressed="false" class="kit-pick" data-pick="genai-intern" type="button">GenAI Intern</button><button aria-pressed="false" class="kit-pick" data-pick="backend-workshop" type="button">Backend Workshop</button></div></div>
 <p class="kit-status" id="kit-status" role="status">Pick a project or role to light up its tools, or pick an underlined tool to see where I used it.</p>
+</div>
 </div>
 <dl class="skill-grid">
 <div><dt>Languages</dt><dd><ul><li data-in="salescope counting-stars graph-rag movie-recommender ai-ml-intern">Python</li><li>C++</li><li>Java</li><li data-in="backend-workshop">SQL</li><li data-in="counting-stars graph-rag student-bot this-site">JavaScript</li><li>Kotlin</li><li data-in="student-bot frontend-associate">PHP</li></ul></dd></div>
@@ -189,7 +197,7 @@
 </div>
 </section>
 <section aria-labelledby="about-title" class="section about" id="about">
-<h2 id="about-title">About Aditya</h2>
+<div class="about-side"><h2 id="about-title">About Aditya</h2><div aria-hidden="true" class="about-stage" id="about-stage"></div></div>
 <div class="about-copy"><p>I’m Aditya, a computer engineer who enjoys working out how things work and making practical software. My projects span full-stack products, applied AI, data, and backend systems.</p><p>I care about thoughtful interfaces, useful tools, and the details that make software feel clear. I learn by building and by working through unfamiliar problems with people who care about their craft.</p>
 <dl class="about-facts"><div><dt>Based in</dt><dd>Pune, India</dd></div><div><dt>Curious about</dt><dd>Product engineering, Graph RAG, data storytelling</dd></div></dl></div>
 </section>
@@ -201,6 +209,7 @@
 </div>
 </section>
 <section aria-labelledby="contact-title" class="contact" id="contact">
+<div aria-hidden="true" class="contact-stage" id="contact-stage"></div>
 <div class="section contact-inner">
 <div><h2 id="contact-title">Let’s work together</h2><p>I’d love to hear what you’re building, exploring, or trying to make better.</p><a class="button button-primary" href="mailto:adityajoshi0921@gmail.com">Send me a note</a></div>
 <ul class="contact-links">
@@ -213,6 +222,6 @@
 </section>
 </main>
 <footer class="site-footer"><p>Aditya Joshi, Pune, India, <span id="current-year">2026</span></p><a class="link" href="#top">Back to top</a></footer>
-<script defer src="script.js?v=19"></script><script type="module" src="scene.js?v=17"></script>
+<script defer src="script.js?v=20"></script><script type="module" src="scene.js?v=18"></script>
 </body>
 </html>
