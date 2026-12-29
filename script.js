@@ -139,7 +139,10 @@
     placeRail();
     const here = navLinks.findLast(({ section }) => section.getBoundingClientRect().top < innerHeight * .5);
     navLinks.forEach((item) => { if (item === here) item.link.setAttribute('aria-current', 'true'); else item.link.removeAttribute('aria-current'); });
-    header.toggleAttribute('data-scrolled', y > 40);
+    // Dark while it is over the headline and the map, then the page's own colours.
+    const past = $('work').getBoundingClientRect().top <= header.offsetHeight;
+    header.toggleAttribute('data-scrolled', past);
+    header.toggleAttribute('data-over-field', !past && y > 40);
     if (Math.abs(y - lastY) < 6) return;
     header.toggleAttribute('data-away', y > lastY && y > 120 && $('mobile-nav').hidden);
     lastY = y;
@@ -154,7 +157,7 @@
       entry.target.classList.add('is-in');
       seen.unobserve(entry.target);
     }), { rootMargin: '0px 0px -14% 0px' });
-    document.querySelectorAll('h1, main h2, .project h3').forEach((heading) => {
+    document.querySelectorAll('main h2, .project h3').forEach((heading) => {
       const words = heading.textContent.trim().split(/\s+/);
       heading.replaceChildren(...words.flatMap((text, i) => {
         const word = document.createElement('span');

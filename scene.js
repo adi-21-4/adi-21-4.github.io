@@ -4,8 +4,8 @@ import * as THREE from './assets/vendor/three.min.js';
  * Two scenes, both drawn from facts already in the page markup:
  *   1. graph: projects and the tools they share. Pull, turn, pick.
  *   2. world: one set of blocks on one fixed canvas. Scrolling carries it from chapter to chapter:
- *      a computer, the six projects, the career tower (one slab per month), a keyboard (one key per
- *      tool), a map pin, and the computer again.
+ *      nothing beside the project map, then the career tower (one slab per month).
+ * The desk at the top of the page is a scene of its own, in desk.js.
  * Block positions are a pure function of scroll position, so every flight also runs backwards.
  * Both scenes render only while something is moving.
  */
@@ -698,9 +698,9 @@ const startWorld = () => {
   scene.add(blinds);
 
   /* The chapters, in reading order. Each one says what to build, in which box, and from where to look. */
+  const hero = $('top');
   const chapters = [
-    { name: 'scatter', shape: 'scatter', slot: $('graph'), yaw: -.6, pitch: 0, sweep: 0, pad: .86, shadow: 0, fit: [13.5, 21] },
-    { name: 'map', shape: 'ring', slot: $('graph'), yaw: 0, pitch: 0, sweep: .25, pad: .86, shadow: 0, fit: [13.5, 21] },
+    { name: 'map', shape: 'ring', slot: $('graph'), unseen: true, yaw: 0, pitch: 0, sweep: .25, pad: .86, shadow: 0, fit: [13.5, 21] },
     ...roles.map((role, i) => ({
       name: `role-${i}`, shape: `tower-${i}`, slot: $('tower'), element: role.element, role,
       yaw: role.degree ? .65 : role.side * -.35 + .2, pitch: role.degree ? .16 : .3, sweep: .2, pad: 1.16, shadow: .15,
@@ -714,11 +714,9 @@ const startWorld = () => {
   const lastCard = projectCards.at(-1);
   if (firstRole && lastCard) chapters.splice(chapters.indexOf(firstRole), 0, { name: 'seed', shape: lastCard.dataset.shape, slot: $('work-stage'), unseen: true, yaw: projectCards.length % 2 ? -.5 : .5, pitch: .2, sweep: 0, pad: 1.24, shadow: .3 });
   roles.forEach((_, i) => { shapes[`tower-${i}`] = () => towerCells(i); });
-  // Before the map is reached its blocks hang far apart, so they fly in around the graph as it scrolls into view.
-  shapes.scatter = () => shapes.ring().map(([x, y, z, kind], i) => [x * (2.2 + random(i + 61) * 1.6), y + (random(i + 67) - .5) * 30, z * 2.4 + 6, kind, .5, .5, .5, true]);
 
   /* Bake every shape into one pose per block. */
-  const cellsOf = Object.fromEntries(chapters.map(({ shape }) => [shape, shapes[shape]()]));
+  const cellsOf = Object.fromEntries(chapters.map(({ shape }) => shape).map((shape) => [shape, shapes[shape]()]));
   const COUNT = Math.max(...Object.values(cellsOf).map((cells) => cells.length));
   const euler = new THREE.Euler();
   const quaternion = new THREE.Quaternion();
@@ -800,6 +798,7 @@ const startWorld = () => {
   let stops = [];
   let vw = 1;
   let vh = 1;
+  let play = 0;
   const plan = () => {
     vw = canvas.clientWidth;
     vh = canvas.clientHeight;
@@ -807,13 +806,15 @@ const startWorld = () => {
     const still = reduceMotion.matches;
     const maxScroll = document.documentElement.scrollHeight - vh;
     const topOf = (element) => element.getBoundingClientRect().top + scrollY;
+    // How far the desk scene stays pinned. With reduced motion it simply scrolls away.
+    play = hero.offsetHeight - hero.querySelector('.hero-pin').offsetHeight;
     const listed = chapters.filter((chapter) => !chapter.element?.hidden);
     const firstCard = listed.find((chapter) => chapter.card);
     stops = listed.map((chapter) => {
       const { slot, element } = chapter;
       let at = 0;
       let span = .8;
-      if (chapter.name === 'map') at = topOf(slot.parentElement) - vh * .12;
+      if (chapter.name === 'map') at = 0;
       else if (chapter.name === 'seed') { at = topOf($('work')) + vh * .5; span = .02; }
       else if (element && small) {
         // The stage is pinned above the text: change once the next title is close under it.
@@ -846,7 +847,7 @@ const startWorld = () => {
   };
 
   /* Pointer: a light parallax everywhere, and blocks that step out of the way. */
-  const pointer = { x: 0, y: 0, sx: 0, sy: 0, force: 0, wanted: 0, spin: 0, tilt: 0, vy: 0, held: false };
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0, spin: 0, tilt: 0, vy: 0, held: false };
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const aimRay = (x, y) => { raycaster.setFromCamera(ndc.set(x / vw * 2 - 1, 1 - y / vh * 2), camera); return raycaster; };
@@ -888,11 +889,9 @@ const startWorld = () => {
   const spin = new THREE.Quaternion();
   const color = new THREE.Color();
   const target = new THREE.Vector3();
-  const ray = { o: new THREE.Vector3(), d: new THREE.Vector3() };
   const away = new THREE.Vector3();
 
   let smoothY = scrollY;
-  let intro = 1;
   let here = null;
   let drawn = true;
 
@@ -905,7 +904,6 @@ const startWorld = () => {
     const { from, to, stay } = here;
     const t = still ? Math.round(here.t) : here.t;
     world.dataset.chapter = t < .5 ? from.name : to.name;
-    intro = Math.min(1, intro + dt / 1.7);
 
     const boxA = slotBox(from);
     const boxB = to.slot === from.slot ? boxA : slotBox(to);
@@ -917,9 +915,11 @@ const startWorld = () => {
     const k = hop ? Number(t > .5) : e;
     // There the scene is also kept inside its stage, and the crowded little map goes without the ring.
     const small = smallScreen.matches;
-    const bare = small && (t < .5 ? from : to).name === 'map';
-    const shown = from.unseen ? unit(t * 5) : to.unseen ? 1 - unit(t * 50) : 1;
-    world.style.opacity = bare ? '0' : String((hop ? unit(Math.abs(t - .5) * 5 - .6) : 1) * shown);
+    const bare = small && from.name === 'map' && t < .5;
+    const shown = from.unseen && to.unseen ? 0 : from.unseen ? unit(t * 5) : to.unseen ? 1 - unit(t * 50) : 1;
+    // Nothing of this belongs on the desk: it shows once the screen has opened onto the map.
+    const opened = play > 40 && from.name === 'map' ? unit((smoothY - play) / (vh * .12)) : 1;
+    world.style.opacity = bare ? '0' : String((hop ? unit(Math.abs(t - .5) * 5 - .6) : 1) * shown * opened);
     world.style.clipPath = small ? `inset(0 0 ${Math.max(0, vh - (t < .5 ? boxA : boxB).bottom).toFixed(0)}px 0)` : '';
     ['yaw', 'pitch', 'aim', 'x', 'y', 'shadow', 'blinds'].forEach((key) => { view[key] = mix(a[key], b[key], hop && (key === 'x' || key === 'y') ? k : e); });
     // The blinds belong to the first and last scene only; they are gone early and arrive late.
@@ -929,7 +929,7 @@ const startWorld = () => {
 
     // Nothing to show while the stage in use is well off screen.
     const offscreen = (box) => box.bottom < -vh * .25 || box.top > vh * 1.25;
-    const visible = t > 0 && t < 1 ? true : !offscreen(t < .5 ? boxA : boxB);
+    const visible = !opened ? false : t > 0 && t < 1 ? true : !offscreen(t < .5 ? boxA : boxB);
 
     if (!pointer.held) {
       pointer.spin += pointer.vy * dt;
@@ -939,7 +939,6 @@ const startWorld = () => {
     }
     pointer.sx = still ? 0 : damp(pointer.sx, pointer.x, 4, dt);
     pointer.sy = still ? 0 : damp(pointer.sy, pointer.y, 4, dt);
-    pointer.force = still ? 0 : damp(pointer.force, pointer.wanted, 8, dt);
     let keysMoving = false;
     keyLift.forEach((lift, i) => {
       const goal = Math.max(keyGoal[i], i === hoveredKey ? .45 : 0);
@@ -947,8 +946,8 @@ const startWorld = () => {
       if (Math.abs(keyLift[i] - goal) > .004) keysMoving = true;
     });
 
-    const moving = smoothY !== scrollY || intro < 1 || keysMoving || pointer.held || Math.abs(pointer.vy) > .01
-      || Math.abs(pointer.spin) + Math.abs(pointer.tilt) > .002 || Math.abs(pointer.force - pointer.wanted) > .004
+    const moving = smoothY !== scrollY || keysMoving || pointer.held || Math.abs(pointer.vy) > .01
+      || Math.abs(pointer.spin) + Math.abs(pointer.tilt) > .002
       || (!still && Math.abs(pointer.sx - pointer.x) + Math.abs(pointer.sy - pointer.y) > .004);
     if (!visible) {
       if (drawn) { renderer.clear(); drawn = false; }
@@ -964,11 +963,6 @@ const startWorld = () => {
     camera.lookAt(target);
     camera.setViewOffset(vw, vh, vw / 2 - view.x, vh / 2 - view.y, vw, vh);
     camera.updateMatrixWorld();
-    aimRay((pointer.sx * .5 + .5) * vw, (pointer.sy * .5 + .5) * vh);
-    ray.o.copy(raycaster.ray.origin);
-    ray.d.copy(raycaster.ray.direction);
-    const reach = view.dist * TAN * .2;
-
     sun.target.position.set(0, view.aim * .6, 0);
     sun.position.copy(sunFrom).add(sun.target.position);
     floor.material.opacity = view.shadow;
@@ -1010,15 +1004,6 @@ const startWorld = () => {
         scale.set(mix(scale.x, Math.min(scale.x, .62), small), mix(scale.y, Math.min(scale.y, .62), small), mix(scale.z, Math.min(scale.z, .62), small));
         qa.premultiply(spin.setFromAxisAngle(flight.axis, arc * 2.6));
       }
-      if (intro < 1) {
-        // Arrival: the computer is poured in from above, bottom rows first.
-        const fall = unit((intro * 1.7 - (position.y * .045 + flight.delay * .5)) / .62);
-        const drop = 1 - fall * fall;
-        position.y += drop * 30;
-        position.addScaledVector(flight.swing, drop * .35);
-        qa.premultiply(spin.setFromAxisAngle(flight.axis, drop * 3));
-        if (!fall) scale.setScalar(0);
-      }
       color.copy(palette[A.kind[i]]);
       if (p > 0) color.lerp(palette[B.kind[i]], p);
       if (t === 0) {
@@ -1032,12 +1017,6 @@ const startWorld = () => {
         const lift = keyLift[key] * (from.shape === 'keyboard' ? 1 - p : p);
         position.y += lift * 1.1;
         color.lerp(palette[LIME], unit(lift * 1.4));
-      }
-      if (pointer.force > .01 && t === 0 && from.shape !== 'keyboard' && !from.role) {
-        away.subVectors(position, ray.o);
-        away.addScaledVector(ray.d, -away.dot(ray.d));
-        const near = 1 - away.length() / reach;
-        if (near > 0) position.addScaledVector(away.normalize(), near * reach * .55 * pointer.force).addScaledVector(ray.d, -near * near * 2.4 * pointer.force);
       }
       mesh.setMatrixAt(i, matrix.compose(position, qa, scale));
       mesh.setColorAt(i, color);
@@ -1099,7 +1078,7 @@ const startWorld = () => {
     return cell < 0 ? undefined : roles.find((role) => { start += role.to - role.from; return cell < start; });
   };
   const turnable = {
-    down() { pointer.held = true; pointer.vy = 0; pointer.wanted = 0; },
+    down() { pointer.held = true; pointer.vy = 0; },
     drag(at, dx, dy) {
       pointer.spin += dx * .008;
       pointer.tilt = clamp(pointer.tilt + dy * .005, -.5, .7);
@@ -1107,9 +1086,7 @@ const startWorld = () => {
       wake();
     },
     up() { pointer.held = false; wake(); },
-    leave() { pointer.wanted = 0; wake(); },
   };
-  const pushes = { ...turnable, hover(at) { pointer.wanted = at.touch ? 0 : 1; wake(); } };
   const towerStage = $('tower');
   bindPointer(towerStage, {
     ...turnable,
@@ -1150,4 +1127,5 @@ if (supported) {
 } else {
   // Everything the scenes show is also written out in the page.
   root.classList.add('no-webgl');
+  root.classList.remove('desk');
 }

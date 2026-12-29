@@ -42,11 +42,11 @@
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a2113'/%3E%3Cpath d='M12 46 25 17h10L22 46zm18 0 13-29h10L40 46z' fill='%23c8ff36'/%3E%3C/svg%3E" rel="icon"/>
 <link rel="preload" href="assets/fonts/space-grotesk-700.ttf" as="font" type="font/ttf" crossorigin/>
 <link rel="preload" href="assets/fonts/space-grotesk-400.ttf" as="font" type="font/ttf" crossorigin/>
-<link rel="modulepreload" href="assets/vendor/three.min.js"/>
-<link href="style.css?v=52" rel="stylesheet"/><link href="showcase.css?v=13" rel="stylesheet"/>
+<link rel="modulepreload" href="assets/vendor/three.min.js"/><link rel="preload" href="assets/models/avatar.bin" as="fetch" crossorigin/>
+<link href="style.css?v=58" rel="stylesheet"/><link href="showcase.css?v=14" rel="stylesheet"/>
 <script>
 (function (root) {
-  root.classList.add('js');
+  root.classList.add('js', 'desk');
   var saved = null;
   try { saved = localStorage.getItem('portfolio-theme'); } catch (e) { /* Storage is optional. */ }
   root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -54,8 +54,7 @@
 </script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<div aria-hidden="true" class="world" id="world"><canvas id="world-canvas"></canvas></div>
+<a class="skip-link" href="#work">Skip to content</a>
 <header class="site-header" id="site-header">
 <a aria-label="Aditya Joshi, home" class="site-name" href="#top">Aditya Joshi</a>
 <nav aria-label="Main navigation" class="desktop-nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
@@ -65,26 +64,27 @@
 </header>
 <div class="hero" id="top">
 <div class="hero-pin">
-<div aria-hidden="true"><div class="hero-glow" data-depth="22" data-lift="60"></div><div class="hero-dots" data-depth="10" data-lift="150"></div><div class="hero-bits"><span data-depth="34" data-lift="260" style="--x:7%;--y:24%;--s:1.05rem;--o:0.5">async def</span><span data-depth="46" data-lift="420" class="lit" style="--x:84%;--y:20%;--s:1.15rem;--o:0.7">git push</span><span data-depth="60" data-lift="520" style="--x:12%;--y:47%;--s:1.35rem;--o:0.55">SELECT *</span><span data-depth="26" data-lift="220" style="--x:82%;--y:43%;--s:1rem;--o:0.45">useState()</span><span data-depth="18" data-lift="160" style="--x:4%;--y:68%;--s:.95rem;--o:0.35">MATCH (n)</span><span data-depth="72" data-lift="620" class="lit" style="--x:91%;--y:62%;--s:1.9rem;--o:0.6">=></span><span data-depth="22" data-lift="190" class="lit" style="--x:12%;--y:13%;--s:1.6rem;--o:0.4">{ }</span><span data-depth="16" data-lift="150" style="--x:75%;--y:12%;--s:.9rem;--o:0.35">&lt;canvas&gt;</span></div></div>
+<div aria-hidden="true" class="hero-backdrop"></div>
+<canvas aria-hidden="true" class="desk-canvas" id="desk-canvas"></canvas>
 <div class="hero-body">
+<h1 class="hero-title">Computer engineer building <span class="lit">products</span></h1>
 <div class="hero-copy">
-<h1>Computer engineer building products</h1>
 <p class="hero-lead">I build practical products across full-stack engineering, data, and applied AI.</p>
-<div class="hero-actions"><a class="button button-quiet" href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank">Open résumé</a></div>
+<div class="hero-actions"><a class="button button-primary button-arrow" href="assets/Aditya_Joshi_Resume.pdf" rel="noopener" target="_blank">Open résumé<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div>
 </div>
 </div>
-<div aria-hidden="true" class="hero-stage" id="hero-stage"></div>
 </div>
 </div>
+<div aria-hidden="true" class="world" id="world"><canvas id="world-canvas"></canvas></div>
 <main id="main">
-<section aria-labelledby="map-title" class="map" id="map">
+<div class="map-hold" id="map-hold"><section aria-labelledby="map-title" class="map" id="map">
 <h2 id="map-title">How the projects connect</h2>
 <div class="graph" id="graph">
 <canvas aria-hidden="true" id="graph-canvas"></canvas>
 <div class="graph-labels" id="graph-labels"></div>
 <div class="graph-caption"><p id="graph-status" role="status">Six projects, joined by the tools they share. Pull a node, turn the map, or pick a name.</p><div class="graph-tools"><a class="link" hidden href="#work" id="graph-link">Read about it</a><button class="link" hidden id="graph-reset" type="button">Reset map</button></div></div>
 </div>
-</section>
+</section></div>
 <section aria-labelledby="work-title" class="section work" id="work">
 <div class="section-head"><h2 id="work-title">Selected work</h2><p>Product engineering, applied AI, and the systems that connect them.</p></div>
 <div class="work-tools"><div aria-label="Filter projects" class="filter-list" role="group">
@@ -226,6 +226,6 @@
 </section>
 </main>
 <footer class="site-footer"><p>Aditya Joshi, Pune, India, <span id="current-year">2026</span></p><a class="link" href="#top">Back to top</a></footer>
-<script defer src="script.js?v=22"></script><script type="module" src="showcase.js?v=12" onerror="document.documentElement.classList.add('no-show')"></script><script type="module" src="scene.js?v=27"></script>
+<script defer src="script.js?v=24"></script><script type="module" src="showcase.js?v=14"></script><script type="module" src="desk.js?v=13" onerror="document.documentElement.classList.remove('desk')"></script><script type="module" src="scene.js?v=33" onerror="document.documentElement.classList.add('no-webgl')"></script>
 </body>
 </html>
