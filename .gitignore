@@ -12,3 +12,6 @@
 /assets/comp-layout.css
 /assets/plates/
 /brains.txt
+
+# Parts rebuilt by tools/character/build.sh
+/tools/character/*.bin
