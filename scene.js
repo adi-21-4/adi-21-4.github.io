@@ -704,7 +704,8 @@ const startWorld = () => {
     ...roles.map((role, i) => ({
       name: `role-${i}`, shape: `tower-${i}`, slot: $('tower'), element: role.element, role,
       yaw: role.degree ? .65 : role.side * -.35 + .2, pitch: role.degree ? .16 : .3, sweep: .2, pad: 1.16, shadow: .15,
-      ...(role.degree ? {} : { aim: role.middle, fit: [8.5, 10] }),
+      // Wide screens hold the whole tower still beside the text; the short phone stage follows the role up close.
+      aim: 12.6, fit: [12.75, 8], ...(role.degree ? {} : { close: { aim: role.middle, halfH: 8.5, halfW: 10 } }),
     })),
   ];
   // As in the first version, the tower's blocks set off from the last project's shape in the work stage.
@@ -869,12 +870,13 @@ const startWorld = () => {
   };
   const view = { yaw: 0, pitch: 0, dist: 40, aim: 0, x: 0, y: 0 };
   const poseOf = (chapter, box, stay) => {
-    const far = Math.max(chapter.halfH * chapter.pad * vh / Math.max(box.h, 1), chapter.halfW * chapter.pad * vh / Math.max(box.w, 1)) / TAN;
+    const { halfH, halfW, aim } = (smallScreen.matches && chapter.close) || chapter;
+    const far = Math.max(halfH * chapter.pad * vh / Math.max(box.h, 1), halfW * chapter.pad * vh / Math.max(box.w, 1)) / TAN;
     return {
       yaw: chapter.yaw + chapter.sweep * (reduceMotion.matches ? 0 : stay),
       pitch: chapter.pitch,
       dist: far * (1 - (chapter.push ?? 0) * (reduceMotion.matches ? 0 : ease(stay))),
-      aim: chapter.aim, x: box.x, y: box.y, shadow: chapter.shadow, blinds: smallScreen.matches ? 0 : chapter.blinds ?? 0, blindsX: chapter.blindsX ?? 0,
+      aim, x: box.x, y: box.y, shadow: chapter.shadow, blinds: smallScreen.matches ? 0 : chapter.blinds ?? 0, blindsX: chapter.blindsX ?? 0,
     };
   };
 
@@ -1051,7 +1053,7 @@ const startWorld = () => {
       const pxPerUnit = vh / (2 * TAN * view.dist);
       yearLabels.forEach(({ label, at }) => {
         position.copy(at).project(camera);
-        const x = clamp(view.x - edge.left - 10.5 * pxPerUnit, smallScreen.matches ? 16 : 28, edge.width);
+        const x = clamp(view.x - edge.left - 10.5 * pxPerUnit, smallScreen.matches ? 16 : 0, edge.width);
         label.style.transform = `translate(${x.toFixed(1)}px,${((.5 - position.y * .5) * vh - edge.top - 8).toFixed(1)}px)`;
       });
     }

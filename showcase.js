@@ -549,7 +549,7 @@ const paint = (scene, t, dt) => {
 };
 
 // A window only works while it is on screen and the tab is in front.
-const run = (slot, step) => {
+const run = (slot, step, threshold = .25) => {
   let seen = false;
   let running = false;
   let last = 0;
@@ -561,7 +561,7 @@ const run = (slot, step) => {
     step(now, dt);
   };
   const wake = () => { if (!running && seen) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
-  new IntersectionObserver(([entry]) => { const was = seen; seen = entry.isIntersecting; if (seen && !was) { step.enter?.(performance.now()); wake(); } }, { threshold: .25 }).observe(slot);
+  new IntersectionObserver(([entry]) => { const was = seen; seen = entry.isIntersecting; if (seen && !was) { step.enter?.(performance.now()); wake(); } }, { threshold }).observe(slot);
   document.addEventListener('visibilitychange', wake);
   reduce.addEventListener('change', wake);
   return wake;
@@ -623,12 +623,13 @@ const solo = (slot, id, def, kind) => {
   run(slot, step);
 };
 
-/* Hero: the introduction, typed into an editor. */
+/* Hero: the introduction, typed into an editor that hangs below the headline. Scrolling stands it up,
+   runs its last command, and splits it into six tiles that turn over into the projects.
+   Everything is a function of scroll position, so it all runs backwards too. */
 const code = (lines) => lines.map((line) => `<div class="l">${line}</div>`).join('');
-solo($('hero-stage'), 'editor', {
+const EDITOR = {
   bar: 'aditya.ts — portfolio',
   vars: '--bar:#0c1009;--bar-ink:#b9c4a6;--glow:#b6f03c;--body:#10150c',
-  time: 7600,
   html: `
     <div class="ed-tabs"><b>aditya.ts</b><span>projects.json</span><span>README.md</span></div>
     <div class="ed-code" data-code data-a=".03" data-b=".66">${code([
@@ -643,8 +644,163 @@ solo($('hero-stage'), 'editor', {
     '<i class="k">export default</i> aditya;',
   ])}</div>
     <div class="ed-term"><div><i class="p">~/portfolio $</i> ${type('ship --all', .7, .8)}</div>
-      <p ${r(.84, 14)}><i class="ok">✓</i> 6 projects</p><p ${r(.89, 14)}><i class="ok">✓</i> 4 roles, 1 degree</p><p ${r(.94, 14)}><i class="ok">✓</i> ready. Scroll to look around.</p></div>`,
-});
+      <p ${r(.84, 14)}><i class="ok">✓</i> 6 projects</p><p ${r(.89, 14)}><i class="ok">✓</i> 4 roles, 1 degree</p><p ${r(.94, 14)}><i class="ok">✓</i> ready. Opening projects.</p></div>`,
+};
+const heroStage = $('hero-stage');
+if (heroStage && cards.length) {
+  const hero = $('top');
+  const pin = hero.querySelector('.hero-pin');
+  const copy = hero.querySelector('.hero-copy');
+  const layers = [...hero.querySelectorAll('[data-depth]')].map((el) => ({ el, depth: Number(el.dataset.depth), lift: Number(el.dataset.lift) }));
+  const scene = { id: 'editor', def: EDITOR };
+  const { show, win, use } = build(heroStage, [scene], 'solo');
+  use(scene);
+  const sheet = Object.assign(document.createElement('div'), { className: 'tiles' });
+  heroStage.append(sheet);
+
+  let tiles = [];
+  let size = null;
+  let since = 0;
+  let clock = 0;
+  let q = 0;
+  let mx = 0;
+  let my = 0;
+  let turn = 0;
+  const aim = { x: 0, y: 0 };
+
+  // Each tile has a piece of the finished editor on its front and a project's own window on its back.
+  const makeTiles = () => {
+    scene.p = 1;
+    paint(scene, 0, 0);
+    tiles = cards.map((card, i) => {
+      const el = Object.assign(document.createElement('div'), { className: 'tile' });
+      const front = Object.assign(document.createElement('div'), { className: 'tile-front' });
+      const piece = win.cloneNode(true);
+      piece.style.transform = '';
+      front.append(piece);
+      const back = Object.assign(document.createElement('a'), { className: 'tile-back', href: `#${card.id}`, tabIndex: -1 });
+      const screen = Object.assign(document.createElement('div'), { className: 'tile-screen' });
+      const name = Object.assign(document.createElement('b'), { textContent: card.dataset.short || card.querySelector('h3').textContent });
+      const kind = Object.assign(document.createElement('span'), { textContent: card.querySelector('.project-facts dd').textContent });
+      back.append(screen, name, kind);
+      el.append(front, back);
+      sheet.append(el);
+      const id = card.id.replace('project-', '');
+      const mini = { id, def: PROJECTS[id] };
+      build(screen, [mini], 'mini').use(mini);
+      return { el, front, piece, back, mini, near: .4 + rnd(i + 3) * .6, spin: rnd(i + 8) - .5 };
+    });
+  };
+
+  const measure = () => {
+    if (!win.offsetWidth) return;
+    const small = innerWidth <= 900;
+    const cols = small ? 2 : 3;
+    const rows = Math.ceil(cards.length / cols);
+    const W = win.offsetWidth;
+    const H = win.offsetHeight;
+    const stageW = heroStage.clientWidth;
+    const stageH = heroStage.clientHeight;
+    const gap = small ? 12 : 22;
+    const caption = small ? 40 : 72;
+    // Finished cards fill the stage: as wide as the columns allow, unless the rows would then be too tall.
+    const cardW = Math.min((stageW * (small ? .92 : .9) - gap * (cols - 1)) / cols, ((stageH * .94 - gap * (rows - 1)) / rows - caption) * 16 / 11);
+    const cardH = cardW * 11 / 16 + caption;
+    const top = show.offsetTop + win.offsetTop;
+    size = { W, H, cols, rows, cardW, cardH, gap, small, drop: copy.offsetTop + copy.offsetHeight + (small ? 28 : 44) - heroStage.offsetTop - top };
+    Object.assign(sheet.style, { left: `${show.offsetLeft + win.offsetLeft}px`, top: `${top}px`, width: `${W}px`, height: `${H}px` });
+    tiles.forEach(({ el, piece }, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const sx = cardW / (W / cols);
+      const sy = cardH / (H / rows);
+      Object.assign(el.style, { width: `${cardW}px`, height: `${cardH}px`, left: `${W / 2 - cardW / 2}px`, top: `${H / 2 - cardH / 2}px` });
+      Object.assign(piece.style, { width: `${W}px`, height: `${H}px`, transform: `scale(${sx},${sy}) translate(${-col * W / cols}px,${-row * H / rows}px)` });
+    });
+  };
+
+  const TILT = 40;
+  const DEPTH = 1500;
+  const place = (still) => {
+    const { W, H, cols, rows, cardW, cardH, gap, small, drop } = size;
+    const rise = still ? 0 : smooth(0, .42, q);
+    const split = still ? 0 : clamp((q - .56) / .36);
+    // Once the pin lets go the cards gather and sink towards the project map below.
+    const leave = still ? 0 : clamp((scrollY - (hero.offsetHeight - pin.offsetHeight)) / pin.offsetHeight);
+
+    layers.forEach(({ el, depth, lift }) => { el.style.transform = `translate3d(${(-mx * depth).toFixed(2)}px,${(-my * depth - q * lift).toFixed(2)}px,0)`; });
+    const fade = 1 - smooth(.1, .32, q);
+    copy.style.opacity = still ? '' : fade.toFixed(3);
+    copy.style.pointerEvents = fade < .3 && !still ? 'none' : '';
+    copy.style.transform = still ? '' : `translate3d(${(mx * 8).toFixed(2)}px,${(my * 5 - rise * 150).toFixed(2)}px,0) scale(${(1 - rise * .12).toFixed(4)})`;
+    pin.style.setProperty('--bits', fade.toFixed(3));
+
+    const tilt = still ? 0 : (1 - rise) * TILT;
+    const zoom = lerp(small ? .94 : .9, 1, still ? 0 : rise);
+    // Where the leaning window's top edge lands on screen, so it always hangs just under the buttons.
+    const rad = tilt * Math.PI / 180;
+    const edge = H / 2 * zoom * Math.cos(rad) * DEPTH / (DEPTH + H / 2 * zoom * Math.sin(rad));
+    const y = (drop - H / 2 + edge) * (1 - rise);
+    const pose = `translate3d(0,${y.toFixed(2)}px,0) perspective(${DEPTH}px) rotateX(${(tilt - my * 3).toFixed(3)}deg) rotateY(${(mx * 4).toFixed(3)}deg) scale(${zoom.toFixed(4)})`;
+    win.style.transform = pose;
+    sheet.style.transform = pose;
+    const open = split > 0;
+    // Scenes set their own visibility, so the swap is done with opacity.
+    win.style.opacity = open ? '0' : '';
+    sheet.classList.toggle('is-open', open);
+    if (!open) { sheet.style.opacity = '0'; return; }
+
+    const gather = smooth(0, .75, leave);
+    sheet.style.opacity = (1 - smooth(.25, .7, leave)).toFixed(3);
+    tiles.forEach(({ el, near, spin }, i) => {
+      const col = i % cols - (cols - 1) / 2;
+      const row = Math.floor(i / cols) - (rows - 1) / 2;
+      const t = smooth(0, 1, (split - (i % cols + Math.floor(i / cols)) * .12) / .64);
+      const air = Math.sin(t * Math.PI);
+      const x = lerp(col * W / cols, col * (cardW + gap), t) * (1 + air * .22) * (1 - gather * .7) - mx * near * 14 * t;
+      const down = lerp(row * H / rows, row * (cardH + gap), t) * (1 + air * .3) * (1 - gather * .7) - my * near * 10 * t + gather * pin.offsetHeight * (.2 + near * .25);
+      const sx = lerp(W / cols / cardW, 1, t) * (1 - gather * .5);
+      const sy = lerp(H / rows / cardH, 1, t) * (1 - gather * .5);
+      el.style.transform = `translate3d(${x.toFixed(2)}px,${down.toFixed(2)}px,${(air * near * (small ? 90 : 260)).toFixed(1)}px) rotateX(${(air * spin * 40).toFixed(2)}deg) rotateY(${(t * 180).toFixed(2)}deg) rotateZ(${(air * spin * 24 + gather * spin * 30).toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+      el.style.setProperty('--open', t.toFixed(3));
+    });
+  };
+
+  const step = (now, dt) => {
+    clock += dt;
+    if (!size) return;
+    const still = reduce.matches;
+    const goal = clamp(scrollY / Math.max(1, hero.offsetHeight - pin.offsetHeight));
+    const pull = Math.min(1, dt * 11);
+    q = Math.abs(goal - q) < .0004 ? goal : q + (goal - q) * pull;
+    mx += ((still ? 0 : aim.x) - mx) * Math.min(1, dt * 5);
+    my += ((still ? 0 : aim.y) - my) * Math.min(1, dt * 5);
+    // The code types itself; the command waits for the scroll.
+    const typed = Math.min(.68, (now - since) / 6500);
+    scene.p = still ? 1 : Math.max(typed, clamp(q / .25) * .68 + clamp((q - .25) / .27) * .32);
+    if (q < .6 || still) paint(scene, clock, dt);
+    else {
+      // One small window is redrawn per frame, so six of them cost what one does.
+      const { mini } = tiles[turn = (turn + 1) % tiles.length];
+      mini.p = lerp(.4, .94, smooth(.62, .9, q));
+      paint(mini, clock, dt * tiles.length);
+    }
+    place(still);
+  };
+  step.enter = (now) => { since = now; };
+
+  makeTiles();
+  measure();
+  new ResizeObserver(measure).observe(pin);
+  new ResizeObserver(measure).observe(copy);
+  if (matchMedia('(hover: hover)').matches) {
+    pin.addEventListener('pointermove', (event) => { aim.x = event.clientX / innerWidth * 2 - 1; aim.y = event.clientY / innerHeight * 2 - 1; });
+    pin.addEventListener('pointerleave', () => { aim.x = 0; aim.y = 0; });
+  }
+  // Tabbing back to the buttons must never land on something that has faded out.
+  copy.addEventListener('focusin', () => { if (q > .1) scrollTo({ top: 0, behavior: 'instant' }); });
+  run(hero, step, 0);
+}
 
 /* Skills: a terminal that lists the toolkit, and answers when a project, role or tool is picked below. */
 const skillsStage = $('skills-stage');

@@ -4,7 +4,7 @@
 @property --glow{syntax:"<color>";inherits:true;initial-value:transparent}
 .has-show .work-layout{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
 .has-show .project h3{font-size:clamp(2rem,1.3rem + 2vw,3.1rem)}
-.hero-stage,.skills-stage,.about-stage,.contact-stage{position:relative}
+.skills-stage,.about-stage,.contact-stage{position:relative}
 .work-stage,.skills-stage,.about-stage,.contact-stage{cursor:auto}
 .show{position:absolute;inset:0 0 72px;display:grid;place-items:center;container-type:size;transition:--glow .9s}
 .show.solo{inset:0}
@@ -240,6 +240,25 @@
 .scene .c{color:#75855f}.scene .k{color:#b6f03c}.scene .s{color:#ffb86b}.scene .p{color:#8fb0ff}.scene .ok{color:#b6f03c}
 .ed-term{min-height:8.6em;padding:.8em 1.2em 1em;border-top:1px solid rgb(255 255 255/.07);background:rgb(0 0 0/.28)}
 
+/* The editor's six tiles: a piece of it in front, a project behind. */
+.hero-stage .show.solo{inset:20px var(--gutter)}
+.hero-stage .show-glow{display:none}
+.hero-stage>.show .win{will-change:transform}
+.tiles{position:absolute;opacity:0;transform-style:preserve-3d}
+.tile{position:absolute;transform-style:preserve-3d;will-change:transform}
+.tile-front,.tile-back{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;border-radius:calc(var(--open,0)*14px)}
+.tile-front .win{position:absolute;top:0;left:0;aspect-ratio:auto;transform-origin:0 0;box-shadow:none}
+.tile-back{display:flex;flex-direction:column;border-radius:14px;background:#161d10;box-shadow:0 0 0 1px rgb(255 255 255/.12),0 30px 60px -24px #000;color:#eef5df;text-decoration:none;transform:rotateY(180deg)}
+.tiles.is-open .tile-back{pointer-events:auto}
+.tile-screen{position:relative;flex:none;aspect-ratio:16/11;margin-bottom:auto}
+.tile-back>b{overflow:hidden;padding-inline:16px;font-size:1.125rem;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.tile-back>span{margin-bottom:auto;padding-inline:16px;color:#a9b892;font-size:.875rem;line-height:1.4}
+.tile-back:hover>b{color:#b6f03c}
+.show.mini{inset:0;pointer-events:none}
+.mini .win{width:100%;border-radius:0;box-shadow:none}
+.mini .win-bar{min-height:0}
+.mini .scene{inset:6.4% 0 0}
+
 /* Skills: the terminal */
 .s-terminal{display:flex;flex-direction:column;justify-content:end;padding:1.2em 1.5em 1.5em;color:#d7e0c8;font:400 1.95cqw/1.5 var(--font-figure)}
 .tm-block{margin-top:1.3em;transition:opacity .4s}.tm-block:not(.is-live){opacity:.3}.tm-block:not(.is-live) .caret{display:none}
@@ -273,6 +292,11 @@
 @media(max-width:900px){
   .show{inset:0 0 40px}
   .show.solo{inset:10px var(--gutter)}
+  .show.mini{inset:0}
+  .mini .win-bar{display:none}
+  .mini .scene{inset:0}
+  .tile-back>b{padding-inline:10px;font-size:.8125rem}
+  .tile-back>span{display:none}
   .scene{font-size:1.75cqw}
   .s-student-bot{font-size:2cqw}
   .s-editor{font-size:2.35cqw}.s-terminal{font-size:2.7cqw}.s-compose{font-size:2.8cqw}.s-locator{font-size:3.2cqw}
