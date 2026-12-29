@@ -1,0 +1,198 @@
+%-------------------------
+% Aditya Joshi - Resume
+%-------------------------
+
+\documentclass[a4paper,9pt]{article}
+
+\usepackage[
+    top=0.35in,
+    bottom=0.35in,
+    left=0.55in,
+    right=0.55in
+]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{microtype}
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedright
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\setlength{\emergencystretch}{2em}
+
+% Section formatting
+\titleformat{\section}
+{\large\scshape\color{Sepia}}
+{}{0em}{}[\color{black}\titlerule]
+
+\titlespacing*{\section}{0pt}{6pt}{4pt}
+
+% Experience heading
+\newcommand{\resumeSubheading}[3]{
+    \begin{tabularx}{\textwidth}{@{}X r@{}}
+        \textbf{#1} & \textit{\small #2} \\
+        \textit{\small #3} &
+    \end{tabularx}
+    \vspace{-2pt}
+}
+
+% Project heading
+\newcommand{\resumeProjectHeading}[2]{
+    \begin{tabularx}{\textwidth}{@{}X r@{}}
+        \textbf{#1} & \textit{\small #2}
+    \end{tabularx}
+    \vspace{-9pt}
+}
+
+% Bullet list
+\newenvironment{resumeItems}{
+    \begin{itemize}[
+        leftmargin=14pt,
+        topsep=3pt,
+        itemsep=1pt,
+        parsep=0pt,
+        partopsep=0pt
+    ]
+    \small
+}{
+    \end{itemize}
+    \vspace{1pt}
+}
+
+%-------------------------------------------
+\begin{document}
+
+%----------HEADING----------
+
+\begin{center}
+    {\Huge \scshape Aditya Joshi} \\[5pt]
+
+    \small
+    Pune, India \ $|$ \
+    \href{mailto:adityajoshi0921@gmail.com}
+    {adityajoshi0921@gmail.com} \ $|$ \
+    8766 552 855 \\[3pt]
+
+    \href{https://github.com/adi-21-4}{GitHub}
+    \ $|$ \
+    \href{https://linkedin.com/in/adityajoshitech}{LinkedIn}
+    \ $|$ \
+    \href{https://adi-21-4.github.io/}{Portfolio}
+\end{center}
+
+\vspace{-5pt}
+
+%-----------EDUCATION-----------
+
+\section{Education}
+
+\resumeSubheading
+{Savitribai Phule Pune University}
+{Nov 2022 -- May 2026}
+{B.E. Computer Engineering, Honours in Data Science and Machine Learning}
+
+\small{\textbf{CGPA:} 7.9/10}
+
+%-----------EXPERIENCE-----------
+
+\section{Experience}
+
+\resumeSubheading
+{Frontend Associate | Coneixement India}
+{Oct 2026 -- Present}
+{Product Engineering}
+
+\begin{resumeItems}
+    \item Manage and maintain STEM Quiz, a STEM learning platform, contributing to feature development, product maintenance, and releases.
+    \item Created and maintain Claude-powered routines for ENTECH Online to automate article publishing and uploads to WordPress; contribute to website development and SEO improvements.
+\end{resumeItems}
+
+\resumeSubheading
+{AI/ML Intern | Hilwitz Solutions Pvt. Ltd.}
+{Nov 2025 -- Apr 2026}
+{Machine Learning and AI Development}
+
+\begin{resumeItems}
+    \item Cleaned and preprocessed datasets, performed feature engineering, and assessed data quality using Python, Pandas, and NumPy.
+    \item Integrated machine learning models, evaluated outputs, tested algorithms, and tuned hyperparameters to measure and improve model performance.
+\end{resumeItems}
+
+\resumeSubheading
+{GenAI Intern | Maharashtra Knowledge Corporation Ltd. (MKCL)}
+{Mar 2025 -- Sep 2025}
+{Generative AI and Full-Stack Development}
+
+\begin{resumeItems}
+    \item Developed an Employee Directory System using Flask REST APIs and Vue.js, implementing authentication and role-based access.
+    \item Built a multilingual Graph RAG chatbot using Neo4j and a locally hosted LLM to answer government scheme queries in English and Marathi.
+\end{resumeItems}
+
+%-----------PROJECTS-----------
+
+\section{Projects}
+
+\resumeProjectHeading
+{SalesCope -- AI-Powered Sales Analytics SaaS}
+{\href{https://github.com/adi-21-4/salescope}{GitHub}}
+
+\begin{resumeItems}
+    \item Built a multi-tenant SaaS using FastAPI, PostgreSQL, React, and TypeScript, transforming CSV/Excel uploads into dashboards, AI-generated insights, and revenue forecasts.
+    \item Implemented heuristic column mapping, confidence scoring, upload deduplication, tenant isolation, and AI-assisted data analysis using a constrained query DSL.
+\end{resumeItems}
+
+\resumeProjectHeading
+{ASCII Habitat -- Interactive ASCII Browser Experience}
+{\href{https://github.com/adi-21-4/ascii-habitat}{GitHub}}
+
+\begin{resumeItems}
+    \item Developed an interactive browser new-tab experience featuring animated ASCII animals, customizable controls, and a live visual editor.
+    \item Used TypeScript and Canvas 2D to create interactive ASCII environments with configurable themes and visual effects.
+\end{resumeItems}
+
+\resumeProjectHeading
+{Government Schemes -- Graph RAG Chatbot}
+{\href{https://github.com/adi-21-4/graphbased-chatbot}{GitHub}}
+
+\begin{resumeItems}
+    \item Built a multilingual, voice-enabled RAG chatbot for government scheme information retrieval, using a Neo4j knowledge graph of 4,687 schemes (680 central, 4,007 across 36 states and union territories) and a locally hosted LLM (Ollama).
+    \item Integrated natural-language-to-Cypher retrieval (LLM-planned, code-built read-only queries), Neo4j vector search with local embeddings, Flask, Vue 3, Tailwind CSS, Web Speech API, and offline text-to-speech (pyttsx3).
+    \item Evaluated on 50 held-out questions (LLM-judged): answered 46 well, against 25 for ranked CSV search and 22 for basic search; adding vector search by meaning raised a harder 40-question set from 20 to 30 answered well.
+\end{resumeItems}
+
+\resumeProjectHeading
+{Counting Stars -- Clash of Clans Clan Platform}
+{\href{https://countingstars.onrender.com/}{View Live Site} \ $|$ \ \href{https://github.com/adi-21-4/counting-stars}{GitHub}}
+
+\begin{resumeItems}
+    \item Developed a full-stack Vue 3, Flask, and PostgreSQL platform with live Clash of Clans API statistics and a JWT-secured administration dashboard.
+\end{resumeItems}
+
+%-----------TECHNICAL SKILLS-----------
+
+\section{Technical Skills}
+
+\small{
+\textbf{Languages:} Python, C++, Java, SQL, JavaScript, TypeScript, Kotlin, PHP \\[1pt]
+
+\textbf{Frontend:} React, Vue.js, Vue Router, React Router, Pinia, Axios, Tailwind CSS, Vite, Recharts, HTML, CSS, Web Speech API \\[1pt]
+
+\textbf{Backend \& Frameworks:} .NET, Flask, Flask-CORS, Flask-JWT-Extended, FastAPI, SQLAlchemy, Alembic, REST APIs, JWT Authentication, Third-Party API Integration \\[1pt]
+
+\textbf{WordPress:} Gutenberg, Block Themes, Site Editor, theme.json, PHP Theme Development \\[1pt]
+
+\textbf{Databases:} Microsoft SQL Server, MySQL, PostgreSQL, Neo4j \\[1pt]
+
+\textbf{AI \& Data:} LangChain, Scikit-learn, Pandas, NumPy, SciPy, statsmodels, Anthropic API, Claude, Ollama, RAG, Graph RAG, Knowledge Graphs, Embeddings, Vector Search \\[1pt]
+
+\textbf{Tools \& Testing:} Git, Docker, Postman, pytest, Gunicorn, SEO, Chrome Extensions (Manifest V3) \\[1pt]
+
+\textbf{Deployment \& Infrastructure:} Render, Oracle Cloud, AI Workflow Automation
+}
+
+\end{document}

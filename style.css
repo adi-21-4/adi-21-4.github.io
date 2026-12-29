@@ -146,6 +146,8 @@ html:not(.js) .mobile-nav{display:none}
 .flow li:not(:last-child)::after{display:inline-block;width:18px;height:2px;margin-left:var(--space-xs);background:currentColor;vertical-align:middle;content:""}
 .stack li:not(:last-child)::after{content:","}
 .project .link{align-self:start}
+/* A pinned card has to fit one screen: the extra fact gives way where there is no room for it. */
+@media(min-width:901px) and (max-width:1100px),(min-width:901px) and (max-height:620px){.fact-extra{display:none!important}}
 .project-links{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-lg)}
 .work-stage{position:sticky;top:0;height:100svh;margin-right:calc(-1*var(--gutter));touch-action:pan-y;cursor:grab}
 .work-stage:active{cursor:grabbing}
