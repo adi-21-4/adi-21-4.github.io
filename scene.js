@@ -800,7 +800,16 @@ const startWorld = () => {
   let stops = [];
   let vw = 1;
   let vh = 1;
+  // Where the stages are on screen. Read when the page scrolls or changes size, never while drawing: the windows
+  // write styles in the same frame, and reading after that makes the browser lay the page out again.
+  const slots = [...new Set(chapters.map(({ slot }) => slot))];
+  const boxes = new Map();
+  const readBoxes = () => slots.forEach((slot) => {
+    const box = slot.getBoundingClientRect();
+    boxes.set(slot, { x: box.left + box.width / 2, y: box.top + box.height / 2, w: box.width, h: box.height, top: box.top, bottom: box.bottom, left: box.left });
+  });
   const plan = () => {
+    readBoxes();
     vw = canvas.clientWidth;
     vh = canvas.clientHeight;
     const small = smallScreen.matches;
@@ -855,19 +864,18 @@ const startWorld = () => {
   const keyGoal = new Float32Array(toolItems.length);
   let hoveredKey = -1;
 
+  const towerStage = $('tower');
+  const towerLabels = $('tower-labels');
   const yearLabels = Array.from({ length: YEARS }, (_, i) => {
     const label = document.createElement('span');
     label.className = 'year';
     label.setAttribute('aria-hidden', 'true');
     label.textContent = FIRST_YEAR + i;
-    $('tower-labels').append(label);
+    towerLabels.append(label);
     return { label, at: new THREE.Vector3(0, (i + .5) * 12 * MONTH + .5, 0) };
   });
 
-  const slotBox = (chapter) => {
-    const box = chapter.slot.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: box.width, h: box.height, top: box.top, bottom: box.bottom };
-  };
+  const slotBox = (chapter) => boxes.get(chapter.slot);
   const view = { yaw: 0, pitch: 0, dist: 40, aim: 0, x: 0, y: 0 };
   const poseOf = (chapter, box, stay) => {
     const { halfH, halfW, aim } = (smallScreen.matches && chapter.close) || chapter;
@@ -904,7 +912,8 @@ const startWorld = () => {
     here = locate(smoothY);
     const { from, to, stay } = here;
     const t = still ? Math.round(here.t) : here.t;
-    world.dataset.chapter = t < .5 ? from.name : to.name;
+    const chapterName = t < .5 ? from.name : to.name;
+    if (world.dataset.chapter !== chapterName) world.dataset.chapter = chapterName;
     intro = Math.min(1, intro + dt / 1.7);
 
     const boxA = slotBox(from);
@@ -919,7 +928,8 @@ const startWorld = () => {
     const small = smallScreen.matches;
     const bare = small && (t < .5 ? from : to).name === 'map';
     const shown = from.unseen ? unit(t * 5) : to.unseen ? 1 - unit(t * 50) : 1;
-    world.style.opacity = bare ? '0' : String((hop ? unit(Math.abs(t - .5) * 5 - .6) : 1) * shown);
+    const opacity = bare ? 0 : (hop ? unit(Math.abs(t - .5) * 5 - .6) : 1) * shown;
+    world.style.opacity = String(opacity);
     world.style.clipPath = small ? `inset(0 0 ${Math.max(0, vh - (t < .5 ? boxA : boxB).bottom).toFixed(0)}px 0)` : '';
     ['yaw', 'pitch', 'aim', 'x', 'y', 'shadow', 'blinds'].forEach((key) => { view[key] = mix(a[key], b[key], hop && (key === 'x' || key === 'y') ? k : e); });
     // The blinds belong to the first and last scene only; they are gone early and arrive late.
@@ -927,9 +937,9 @@ const startWorld = () => {
     view.blindsX = b.blinds && e > .5 ? b.blindsX : a.blindsX;
     view.dist = Math.exp(mix(Math.log(a.dist), Math.log(b.dist), e));
 
-    // Nothing to show while the stage in use is well off screen.
+    // Nothing to draw while the canvas is fully see-through or the stage in use is well off screen.
     const offscreen = (box) => box.bottom < -vh * .25 || box.top > vh * 1.25;
-    const visible = t > 0 && t < 1 ? true : !offscreen(t < .5 ? boxA : boxB);
+    const visible = opacity > 0 && (t > 0 && t < 1 ? true : !offscreen(t < .5 ? boxA : boxB));
 
     if (!pointer.held) {
       pointer.spin += pointer.vy * dt;
@@ -1047,13 +1057,13 @@ const startWorld = () => {
 
     /* Labels that live in the page, placed from the scene. */
     const tower = Boolean(from.role && (to.role || t < .4)) || Boolean(to.role && t > .75);
-    $('tower-labels').hidden = !tower;
+    if (towerLabels.hidden === tower) towerLabels.hidden = !tower;
     if (tower) {
-      const edge = $('tower-labels').getBoundingClientRect();
+      const edge = boxes.get(towerStage); // the labels fill the stage
       const pxPerUnit = vh / (2 * TAN * view.dist);
       yearLabels.forEach(({ label, at }) => {
         position.copy(at).project(camera);
-        const x = clamp(view.x - edge.left - 10.5 * pxPerUnit, smallScreen.matches ? 16 : 0, edge.width);
+        const x = clamp(view.x - edge.left - 10.5 * pxPerUnit, smallScreen.matches ? 16 : 0, edge.w);
         label.style.transform = `translate(${x.toFixed(1)}px,${((.5 - position.y * .5) * vh - edge.top - 8).toFixed(1)}px)`;
       });
     }
@@ -1062,9 +1072,13 @@ const startWorld = () => {
 
   let running = false;
   let last = 0;
+  let slow = 0;
   const tick = (now) => {
     const dt = last ? Math.min((now - last) / 1000, .05) : 1 / 60;
+    // Slow frames in a row while the blocks are drawn cost a little sharpness, down to a floor.
+    if (last && drawn) slow = now - last > 24 && now - last < 200 ? slow + 1 : Math.max(0, slow - 2);
     last = now;
+    if (slow > 20 && detail > .6) { slow = 0; detail *= .85; sharpen(); }
     if (!draw(dt)) { running = false; renderer.setAnimationLoop(null); }
   };
   const wake = () => {
@@ -1079,10 +1093,14 @@ const startWorld = () => {
   };
   new MutationObserver(activeRole).observe(world, { attributes: true, attributeFilter: ['data-chapter'] });
 
+  let detail = 1; // lowered on machines that cannot keep up
+  const sharpen = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75) * detail);
+    renderer.setSize(vw, vh, false);
+  };
   const measure = () => {
     plan();
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75));
-    renderer.setSize(vw, vh, false);
+    sharpen();
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
     draw(0);
@@ -1110,7 +1128,6 @@ const startWorld = () => {
     leave() { pointer.wanted = 0; wake(); },
   };
   const pushes = { ...turnable, hover(at) { pointer.wanted = at.touch ? 0 : 1; wake(); } };
-  const towerStage = $('tower');
   bindPointer(towerStage, {
     ...turnable,
     tap(at) {
@@ -1126,7 +1143,7 @@ const startWorld = () => {
     wake();
   }, { passive: true });
 
-  addEventListener('scroll', wake, { passive: true });
+  addEventListener('scroll', () => { readBoxes(); wake(); }, { passive: true });
   new ResizeObserver(measure).observe(canvas);
   new ResizeObserver(() => { plan(); wake(); }).observe(document.body);
   document.addEventListener('projects:change', () => { plan(); wake(); });

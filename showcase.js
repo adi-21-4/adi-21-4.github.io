@@ -510,7 +510,8 @@ const build = (slot, scenes, kind = '') => {
   const use = (scene) => {
     pointer.tap = false;
     win.style.cssText = scene.def.vars;
-    show.style.setProperty('--glow', scene.def.vars.match(/--glow:([^;]+)/)[1]);
+    // On the glow alone: it fades between colours, and on the whole show that would restyle every scene for each frame.
+    show.querySelector('.show-glow').style.setProperty('--glow', scene.def.vars.match(/--glow:([^;]+)/)[1]);
     show.querySelector('.win-bar span').textContent = scene.def.bar;
     scene.el.classList.add('is-on');
   };
@@ -650,6 +651,7 @@ const heroStage = $('hero-stage');
 if (heroStage && cards.length) {
   const hero = $('top');
   const pin = hero.querySelector('.hero-pin');
+  const bits = hero.querySelector('.hero-bits');
   const copy = hero.querySelector('.hero-copy');
   const layers = [...hero.querySelectorAll('[data-depth]')].map((el) => ({ el, depth: Number(el.dataset.depth), lift: Number(el.dataset.lift) }));
   const scene = { id: 'editor', def: EDITOR };
@@ -660,6 +662,8 @@ if (heroStage && cards.length) {
 
   let tiles = [];
   let size = null;
+  let travel = 1; // how far the hero stays pinned
+  let pinH = 1;
   let since = 0;
   let clock = 0;
   let q = 0;
@@ -694,6 +698,8 @@ if (heroStage && cards.length) {
 
   const measure = () => {
     if (!win.offsetWidth) return;
+    pinH = pin.offsetHeight;
+    travel = hero.offsetHeight - pinH;
     const small = innerWidth <= 900;
     const cols = small ? 2 : 3;
     const rows = Math.ceil(cards.length / cols);
@@ -726,14 +732,15 @@ if (heroStage && cards.length) {
     const rise = still ? 0 : smooth(0, .42, q);
     const split = still ? 0 : clamp((q - .56) / .36);
     // Once the pin lets go the cards gather and sink towards the project map below.
-    const leave = still ? 0 : clamp((scrollY - (hero.offsetHeight - pin.offsetHeight)) / pin.offsetHeight);
+    const leave = still ? 0 : clamp((scrollY - travel) / pinH);
 
     layers.forEach(({ el, depth, lift }) => { el.style.transform = `translate3d(${(-mx * depth).toFixed(2)}px,${(-my * depth - q * lift).toFixed(2)}px,0)`; });
     const fade = 1 - smooth(.1, .32, q);
     copy.style.opacity = still ? '' : fade.toFixed(3);
     copy.style.pointerEvents = fade < .3 && !still ? 'none' : '';
     copy.style.transform = still ? '' : `translate3d(${(mx * 8).toFixed(2)}px,${(my * 5 - rise * 150).toFixed(2)}px,0) scale(${(1 - rise * .12).toFixed(4)})`;
-    pin.style.setProperty('--bits', fade.toFixed(3));
+    // Set on the element itself: a variable on the pin would restyle every window inside it, every frame.
+    if (bits) bits.style.opacity = still ? '' : fade.toFixed(3);
 
     const tilt = still ? 0 : (1 - rise) * TILT;
     const zoom = lerp(small ? .94 : .9, 1, still ? 0 : rise);
@@ -752,17 +759,17 @@ if (heroStage && cards.length) {
 
     const gather = smooth(0, .75, leave);
     sheet.style.opacity = (1 - smooth(.25, .7, leave)).toFixed(3);
-    tiles.forEach(({ el, near, spin }, i) => {
+    tiles.forEach(({ el, front, near, spin }, i) => {
       const col = i % cols - (cols - 1) / 2;
       const row = Math.floor(i / cols) - (rows - 1) / 2;
       const t = smooth(0, 1, (split - (i % cols + Math.floor(i / cols)) * .12) / .64);
       const air = Math.sin(t * Math.PI);
       const x = lerp(col * W / cols, col * (cardW + gap), t) * (1 + air * .22) * (1 - gather * .7) - mx * near * 14 * t;
-      const down = lerp(row * H / rows, row * (cardH + gap), t) * (1 + air * .3) * (1 - gather * .7) - my * near * 10 * t + gather * pin.offsetHeight * (.2 + near * .25);
+      const down = lerp(row * H / rows, row * (cardH + gap), t) * (1 + air * .3) * (1 - gather * .7) - my * near * 10 * t + gather * pinH * (.2 + near * .25);
       const sx = lerp(W / cols / cardW, 1, t) * (1 - gather * .5);
       const sy = lerp(H / rows / cardH, 1, t) * (1 - gather * .5);
       el.style.transform = `translate3d(${x.toFixed(2)}px,${down.toFixed(2)}px,${(air * near * (small ? 90 : 260)).toFixed(1)}px) rotateX(${(air * spin * 40).toFixed(2)}deg) rotateY(${(t * 180).toFixed(2)}deg) rotateZ(${(air * spin * 24 + gather * spin * 30).toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-      el.style.setProperty('--open', t.toFixed(3));
+      front.style.borderRadius = `${(t * 14).toFixed(1)}px`;
     });
   };
 
@@ -770,7 +777,12 @@ if (heroStage && cards.length) {
     clock += dt;
     if (!size) return;
     const still = reduce.matches;
-    const goal = clamp(scrollY / Math.max(1, hero.offsetHeight - pin.offsetHeight));
+    // The cards have faded out on the way to the map: nothing left to move.
+    if (!still && q === 1 && scrollY - travel > pinH * .75) {
+      if (sheet.style.opacity !== '0') { sheet.style.opacity = '0'; sheet.classList.remove('is-open'); }
+      return;
+    }
+    const goal = clamp(scrollY / Math.max(1, travel));
     const pull = Math.min(1, dt * 11);
     q = Math.abs(goal - q) < .0004 ? goal : q + (goal - q) * pull;
     mx += ((still ? 0 : aim.x) - mx) * Math.min(1, dt * 5);

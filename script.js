@@ -59,7 +59,7 @@
     let current = 0;
     const line = innerHeight * (innerWidth > 900 ? .5 : .56);
     marks.forEach(({ card }, i) => { if (card.getBoundingClientRect().top < line) current = i; });
-    marks.forEach(({ link }, i) => { if (i === current) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
+    marks.forEach(({ link }, i) => { if (link.hasAttribute('aria-current') === (i === current)) return; if (i === current) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
   };
   const buildRail = () => {
     marks = projects.filter((card) => !card.hidden).map((card) => {
@@ -138,7 +138,7 @@
     const y = scrollY;
     placeRail();
     const here = navLinks.findLast(({ section }) => section.getBoundingClientRect().top < innerHeight * .5);
-    navLinks.forEach((item) => { if (item === here) item.link.setAttribute('aria-current', 'true'); else item.link.removeAttribute('aria-current'); });
+    navLinks.forEach((item) => { if (item.link.hasAttribute('aria-current') === (item === here)) return; if (item === here) item.link.setAttribute('aria-current', 'true'); else item.link.removeAttribute('aria-current'); });
     header.toggleAttribute('data-scrolled', y > 40);
     if (Math.abs(y - lastY) < 6) return;
     header.toggleAttribute('data-away', y > lastY && y > 120 && $('mobile-nav').hidden);
